@@ -7,4 +7,4 @@ memory_gib: 24
 timeout_seconds: 1100
 max_usd_per_run: 5        # worst case = every container runs until its timeout
 max_side_px: 1536
-max_tokens: 1400
+max_tokens: 2048

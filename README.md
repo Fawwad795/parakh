@@ -19,7 +19,7 @@ Demo task for Elements.AI, due Friday 25 December 2026.
 flowchart LR
     P[Page photos] --> D[Direct mode<br/>model sees the answer key<br/>and gives marks]
     P --> R[Read mode<br/>model copies the answers<br/>and never sees the key]
-    R --> K[Our rules compare<br/>answers with the key]
+    R --> K[Rules mark the short answers.<br/>The same model marks its copy<br/>of the long one, without the photo]
     D --> S[Compare with<br/>human marks]
     K --> S
     S --> T{Do both<br/>ways agree?}
@@ -27,17 +27,25 @@ flowchart LR
     T -- no --> H[Send to a teacher]
 ```
 
-Read mode is there because a model that can see the key may "read" the right answer on a page that has a wrong one.
+Each quiz has five short questions worth 1 mark and one long question worth 5, marked with the scheme in `configs/quizzes.yaml`.
+
+Read mode is there because a model that can see the key may "read" the right answer on a page that has a wrong one. A model can also fix a mistake while copying, even without the key, so the prompt tells it to copy mistakes too. Only the human marks can catch a mistake that both ways fix.
 
 ## Metrics
 
-For $N$ questions with human mark $y_i$ and model mark $\hat{y}_i$:
+**Mark error decides the winner.** It is the gap to the human mark, added up over the questions of a page, in direct mode. Each page has 10 marks. For $P$ pages, with human mark $y_{pq}$ and model mark $\hat{y}_{pq}$ on question $q$:
 
-$$\text{mark accuracy} = \frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[\hat{y}_i = y_i]$$
+$$\text{mark error} = \frac{1}{P}\sum_{p=1}^{P}\sum_{q}\lvert \hat{y}_{pq} - y_{pq} \rvert$$
 
-- **Wrong answers passed:** share of wrong answers that the model marks right. The most harmful mistake.
-- **Mean total error:** average gap in marks on a whole page.
-- **CER:** character error rate of the copied answers, capped at 1.
+A missing, broken or impossible mark costs the full marks of its question. Gaps are added per question, so one mark too high and one too low do not cancel out. If two models tie, the one that passes fewer wrong answers wins, then the cheaper one.
+
+We also report:
+
+- **Wrong answers passed:** share of answers below full marks that the model marks too high. The most harmful mistake.
+- **Marks too high and too low:** which way the model leans.
+- **Exact marks:** questions where the model and the human agree fully.
+- **CER:** character error rate of the copied Urdu answers, capped at 1.
+- **Usable marks:** share of questions where the output could be read and the mark was possible.
 - **Speed and cost:** seconds and GPU dollars per page.
 
 For 10,000 pages on $c$ containers, with $L$ seconds to load, $r$ pages per second per GPU and $p$ dollars per second:
@@ -57,6 +65,7 @@ pytest -q
 modal run modal_app.py::fetch                 # weights, no GPU
 modal run modal_app.py::main --models qwen3-vl-8b,gemma-4-e4b --smoke
 modal run modal_app.py::main
+PARAKH_ENGINE=muse-glimmer-1.5-30b modal run modal_app.py::main --models muse-glimmer-1.5-30b   # needs its own vLLM build
 python -m parakh.report results/runs/<run-id>
 modal run modal_app.py::volume --model <best> --pages 500
 ```
@@ -68,6 +77,7 @@ Every run prints its worst-case cost first, and stops if that is above the cap i
 | Path | Holds |
 | --- | --- |
 | `configs/` | quizzes and keys, models, prices and limits |
+| `docs/model-choice.md` | the models we chose and why |
 | `docs/model-candidates.md` | leads for picking the models (issue 1) |
 | `data/` | page photos and the human marks |
 | `modal_app.py` | GPU runs on Modal with vLLM |

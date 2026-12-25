@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from parakh.score import item_rows, summarise, triage
+from parakh.score import item_rows, mean, rank_key, summarise, triage
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,26 +48,34 @@ def main(run_dir):
         table.append(entry)
 
     good = sorted((e for e in table if not e["error"]),
-                  key=lambda e: -max(e["direct"]["mark_accuracy"], e["read"]["mark_accuracy"]))
-    lines = ["# Results", "", f"Run `{run.name}`. Original photos only, unless a column says otherwise.", "",
-             "| Model | Direct | Read, then rules | Maths (direct) | Urdu (direct) | Wrong answers passed (direct) "
-             "| Mean total error (direct, marks) | CER (read) | s per page | USD per 1,000 pages |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+                  key=rank_key)
+    total = {name: sum(i.get("marks", 1) for i in q["items"]) for name, q in quizzes.items()}
+    pages = sorted({r["page"] for r in rows})
+    lines = ["# Results", "", f"Run `{run.name}`. {len(pages)} pages by one writer, original photos only, unless a "
+             "column says otherwise.", "",
+             "**Mark error** is the gap to the human mark, added up over the questions of a page. Each page has "
+             f"{max(total.values())} marks. Lower is better. A missing mark costs the question's full marks. "
+             "The lowest mark error in direct mode wins, then the fewest wrong answers passed, then the lowest cost.", "",
+             "| Model | Mark error, direct | Maths | Urdu | Mark error, read | Exact marks, direct "
+             "| Marks too high / too low, direct | Wrong answers passed, direct | CER, Urdu (read) | Usable marks "
+             "| s per request | USD per 1,000 pages |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    num = lambda x: "n/a" if x is None else f"{x:.2f}"
     for e in good:
         d, r = e["direct"], e["read"]
         lines.append(
-            f"| {e['model']} | {d['correct_marks']}/{d['items']} ({pct(d['mark_accuracy'])}) "
-            f"| {r['correct_marks']}/{r['items']} ({pct(r['mark_accuracy'])}) "
-            f"| {pct(e['direct_math']['mark_accuracy'])} | {pct(e['direct_urdu']['mark_accuracy'])} "
-            f"| {pct(d['wrong_answers_passed'])} | {d['total_mark_error']:.2f} | {r['cer']:.3f} "
+            f"| {e['model']} | {num(d['mark_error'])} | {num(e['direct_math']['mark_error'])} "
+            f"| {num(e['direct_urdu']['mark_error'])} | {num(r['mark_error'])} | {d['correct_marks']}/{d['items']} "
+            f"| {d['marks_too_high']} / {d['marks_too_low']} | {pct(d['wrong_answers_passed'])} "
+            f"| {num(e['read_urdu']['cer'])} | {pct(mean([d['valid'], r['valid']]))} "
             f"| {e['seconds_per_page']:.2f} | {e['usd_per_1000_pages']:.3f} |")
     lines += ["", "## Same model, both ways: accept only when they agree", "",
               "| Model | Sent to a teacher | Accuracy when both agree |", "| --- | --- | --- |"]
     lines += [f"| {e['model']} | {pct(e['to_teacher'])} | {pct(e['accuracy_when_agreed'])} |" for e in good]
-    lines += ["", "## Photo quality (direct, mark accuracy)", "", "| Model | Original | Tilted | Dim and blurred |",
+    lines += ["", "## Photo quality (mark error, direct)", "", "| Model | Original | Tilted | Dim and blurred |",
               "| --- | --- | --- | --- |"]
-    lines += [f"| {e['model']} | {pct(e['direct']['mark_accuracy'])} | {pct(e['direct_tilted']['mark_accuracy'])} "
-              f"| {pct(e['direct_dim_blur']['mark_accuracy'])} |" for e in good]
+    lines += [f"| {e['model']} | {num(e['direct']['mark_error'])} | {num(e['direct_tilted']['mark_error'])} "
+              f"| {num(e['direct_dim_blur']['mark_error'])} |" for e in good]
     failed = [e for e in table if e["error"]]
     if failed:
         lines += ["", "## Did not run", ""] + [f"- {e['model']}: {e['error']}" for e in failed]
@@ -97,28 +105,28 @@ def charts(run, good):
 
     fig, ax = plt.subplots(figsize=(10, 1.6 + 0.62 * len(names)))
     for off, mode, colour, label in ((0.2, "direct", blue, "Model marks with the key"),
-                                     (-0.2, "read", orange, "Model reads, rules mark")):
-        vals = [100 * e[mode]["mark_accuracy"] for e in good][::-1]
+                                     (-0.2, "read", orange, "Model copies, marked without the photo")):
+        vals = [e[mode]["mark_error"] for e in good][::-1]
         bars = ax.barh([i + off for i in y], vals, 0.36, color=colour, label=label)
-        ax.bar_label(bars, fmt="%.0f", padding=3, fontsize=9)
+        ax.bar_label(bars, fmt="%.1f", padding=3, fontsize=9)
     ax.set_yticks(list(y), names)
-    ax.set_xlim(0, 109)
-    ax.set_xlabel("Marks that match the human marks (%)")
+    ax.margins(x=0.12)
+    ax.set_xlabel("Mark error per page (marks away from the human, lower is better)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
     clean(ax)
     fig.tight_layout()
-    fig.savefig(run / "accuracy.png", dpi=200)
+    fig.savefig(run / "mark_error.png", dpi=200)
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(10, 1.6 + 0.5 * len(names)))
-    grid = [[100 * (e[k]["mark_accuracy"] or 0) for k in ("direct_math", "direct_urdu", "read_math", "read_urdu")]
+    grid = [[e[k]["mark_error"] or 0 for k in ("direct_math", "direct_urdu", "read_math", "read_urdu")]
             for e in good]
-    ax.imshow(grid, cmap="Blues", vmin=0, vmax=100, aspect="auto")
+    ax.imshow(grid, cmap="Blues", vmin=0, vmax=10, aspect="auto")
     ax.set_xticks(range(4), ["Maths, direct", "Urdu, direct", "Maths, read", "Urdu, read"])
     ax.set_yticks(range(len(good)), [e["model"] for e in good])
     for i, line in enumerate(grid):
         for j, v in enumerate(line):
-            ax.text(j, i, f"{v:.0f}", ha="center", va="center", color="white" if v > 60 else "black")
+            ax.text(j, i, f"{v:.1f}", ha="center", va="center", color="white" if v > 6 else "black")
     fig.tight_layout()
     fig.savefig(run / "by_subject.png", dpi=200)
     plt.close(fig)

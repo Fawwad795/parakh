@@ -4,11 +4,15 @@
   modal run modal_app.py::main --models qwen3-vl-8b,gemma-4-e4b --smoke   quick check
   modal run modal_app.py::main                                            every model
   modal run modal_app.py::volume --model qwen3-vl-8b --pages 500          throughput
+
+A model with its own `image` in configs/models.yaml runs alone, with that engine:
+  PARAKH_ENGINE=muse-glimmer-1.5-30b modal run modal_app.py::main --models muse-glimmer-1.5-30b
 """
 
 import datetime
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -17,14 +21,35 @@ import modal
 ROOT = Path(__file__).parent
 WEIGHTS = "/root/.cache/huggingface"
 
-image = (
-    modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
-    .entrypoint([])
-    .apt_install("ffmpeg")
-    .uv_pip_install("vllm==0.35.0", "timm", "einops", "sentencepiece", "rapidfuzz", "pillow", "pyyaml")
-    .env({"HF_XET_HIGH_PERFORMANCE": "1", "PYTHONUTF8": "1"})
-    .add_local_python_source("parakh")
-)
+ENGINE = os.environ.get("PARAKH_ENGINE", "")  # empty means vLLM 0.35.0
+
+
+def _yaml(name):
+    import yaml
+
+    return yaml.safe_load((ROOT / "configs" / name).read_text(encoding="utf-8"))
+
+
+def _models():
+    conf = _yaml("models.yaml")
+    return conf["models"], {m["key"]: m for m in conf["models"] + conf["optional"]}
+
+
+def _image():
+    if ENGINE and modal.is_local():
+        base = modal.Image.from_registry(_models()[1][ENGINE]["image"]).entrypoint([])
+        base = base.uv_pip_install("rapidfuzz", "pillow", "pyyaml")
+    else:
+        base = (
+            modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
+            .entrypoint([])
+            .apt_install("ffmpeg")
+            .uv_pip_install("vllm==0.35.0", "timm", "einops", "sentencepiece", "rapidfuzz", "pillow", "pyyaml")
+        )
+    return base.env({"HF_XET_HIGH_PERFORMANCE": "1", "PYTHONUTF8": "1"}).add_local_python_source("parakh")
+
+
+image = _image()
 app = modal.App("parakh", image=image)
 weights = modal.Volume.from_name("parakh-weights", create_if_missing=True)
 
@@ -42,7 +67,7 @@ class Grader:
         from vllm import LLM, SamplingParams
         from vllm.sampling_params import StructuredOutputsParams
 
-        from parakh import images, prompts
+        from parakh import images, prompts, score
 
         m = json.loads(self.model_json)
         t0 = time.time()
@@ -56,6 +81,23 @@ class Grader:
         t1 = time.time()
         loaded: dict = {}
         chats, params = [], []
+
+        def limits(schema):
+            return SamplingParams(temperature=0, max_tokens=cfg["max_tokens"],
+                                  structured_outputs=StructuredOutputsParams(json=schema))
+
+        def ask(messages, sampling):
+            """Thinking is off for every model. Two models need their reply header written before forced JSON."""
+            how = {"chat_template_kwargs": m.get("chat_kwargs", {"enable_thinking": False})}
+            if m.get("open_reply"):
+                messages = [c + [{"role": "assistant", "content": ""}] for c in messages]
+                how.update(add_generation_prompt=False, continue_final_message=True)
+            if m.get("reply_header"):
+                # Written as an expression, because the template trims plain text that follows it.
+                header = "{{ " + json.dumps(m["reply_header"]) + " }}"
+                how["chat_template"] = llm.get_tokenizer().get_chat_template() + header
+            return llm.chat(messages, sampling, **how)
+
         for r in requests:
             key = (r["page"], r["variant"])
             if key not in loaded:
@@ -67,20 +109,30 @@ class Grader:
                 {"type": "image_url", "image_url": {"url": url}},
                 {"type": "text", "text": prompts.prompt(r["mode"], quiz)},
             ]}])
-            params.append(SamplingParams(
-                temperature=0, max_tokens=cfg["max_tokens"],
-                structured_outputs=StructuredOutputsParams(json=prompts.schema(r["mode"], len(quiz["items"]))),
-            ))
+            params.append(limits(prompts.schema(r["mode"], quiz)))
         prep_s = time.time() - t1
 
         t2 = time.time()
-        outs = llm.chat(chats, params, chat_template_kwargs={"enable_thinking": False})
+        outs = ask(chats, params)
+        # Second step of read mode: the model marks its own copy of each long answer, without the photo.
+        todo = []
+        for n, (r, o) in enumerate(zip(requests, outs)):
+            if r["mode"] == "read":
+                copied = score.parse(o.outputs[0].text, quizzes[r["quiz"]]) or {}
+                todo += [(n, i, str(copied[i["q"]].get("student_answer", "")))
+                         for i in quizzes[r["quiz"]]["items"] if i.get("long") and i["q"] in copied]
+        second: dict = {}
+        if todo:
+            marked = ask([[{"role": "user", "content": prompts.long_prompt(i, text)}] for _, i, text in todo],
+                         [limits(prompts.long_schema(i)) for _, i, _ in todo])
+            for (n, i, _), o in zip(todo, marked):
+                second.setdefault(n, {})[str(i["q"])] = o.outputs[0].text
         infer_s = time.time() - t2
         records = [
             {"model": m["key"], **{k: r[k] for k in ("page", "quiz", "variant", "mode")},
-             "raw": o.outputs[0].text, "finish": o.outputs[0].finish_reason,
+             "raw": o.outputs[0].text, "long_raw": second.get(n, {}), "finish": o.outputs[0].finish_reason,
              "tokens_in": len(o.prompt_token_ids), "tokens_out": len(o.outputs[0].token_ids)}
-            for r, o in zip(requests, outs)
+            for n, (r, o) in enumerate(zip(requests, outs))
         ]
         return {"records": records, "load_s": load_s, "prep_s": prep_s, "infer_s": infer_s}
 
@@ -100,12 +152,6 @@ def download(m: dict) -> str:
 def fetch(models: str = ""):
     for line in download.map(_pick(models), return_exceptions=True, order_outputs=False):
         print(line)
-
-
-def _yaml(name):
-    import yaml
-
-    return yaml.safe_load((ROOT / "configs" / name).read_text(encoding="utf-8"))
 
 
 def _usd_per_second(gpu, cfg):
@@ -132,15 +178,21 @@ def _check_budget(worst, cfg):
         raise SystemExit("Over the cap in configs/run.yaml. Not starting.")
 
 
-def _pick(names, optional=False):
-    conf = _yaml("models.yaml")
-    known = {m["key"]: m for m in conf["models"] + conf["optional"]}
+def _pick(names):
+    main_list, known = _models()
     if not names:
-        return conf["models"]
+        return main_list
     bad = [n for n in names.split(",") if n not in known]
     if bad:
         raise SystemExit(f"Unknown model: {bad}. Choose from {list(known)}")
     return [known[n] for n in names.split(",")]
+
+
+def _check_engine(chosen):
+    """A model on the wrong engine can load and still read images wrongly, so stop before that."""
+    for m in chosen:
+        if (m["key"] if m.get("image") else "") != ENGINE:
+            raise SystemExit(f"{m['key']} needs PARAKH_ENGINE={m['key'] if m.get('image') else '(not set)'}")
 
 
 def _grader(m, cfg, containers=1):
@@ -154,6 +206,7 @@ def main(models: str = "", smoke: bool = False):
     from parakh.prompts import MODES
 
     cfg, quizzes, chosen, pages = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(models), _pages()
+    _check_engine(chosen)
     _check_budget(sum(_usd_per_second(m["gpu"], cfg) for m in chosen) * cfg["timeout_seconds"], cfg)
     requests = [
         {"page": name, "quiz": quiz, "variant": v, "mode": mode, "image": data}
@@ -190,6 +243,7 @@ def main(models: str = "", smoke: bool = False):
 def volume(model: str, pages: int = 500, containers: int = 1, mode: str = "direct"):
     """Measure pages per second on slightly changed copies of our photos."""
     cfg, quizzes, m, found = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(model)[0], list(_pages().items())
+    _check_engine([m])
     _check_budget(_usd_per_second(m["gpu"], cfg) * cfg["timeout_seconds"] * containers, cfg)
     reqs = []
     for i in range(pages):
