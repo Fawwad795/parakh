@@ -13,10 +13,10 @@ Sources were read on 25 December 2026. Scores on this page were published by oth
 | [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | Newest Apache-2.0 Qwen that our engine loads and one GPU holds | L40S | $0.72 |
 | [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | A third vendor, with a strong document score | L40S | $0.72 |
 | [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Mid-size, and close to the large models on handwritten Arabic | L40S | $0.72 |
-| [Qwen3-VL-8B](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | Baseline with a published Urdu handwriting score | A10 | $0.42 |
+| [Qwen3-VL-8B](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) | Baseline with a published Urdu handwriting score | L40S | $0.72 |
 | [Gemma-4-E4B](https://huggingface.co/google/gemma-4-E4B-it) | Small, for cost at volume | A10 | $0.42 |
 
-**All seven: $4.67 at worst, under the $5 cap.** The worst case means that every container runs until its 1,100 second limit. Prices are in [run.yaml](../configs/run.yaml). If Qwen3.6-35B does not fit the L40S, an A100 80 GB makes the total $4.89.
+**All seven: $4.98 at worst, under the $5 cap.** The worst case means that every container runs until its 1,100 second limit. Prices are in [run.yaml](../configs/run.yaml).
 
 ## Checks
 
@@ -26,11 +26,11 @@ Sources were read on 25 December 2026. Scores on this page were published by oth
 | Licence allows commercial use | Licence on the model page | Apache-2.0 on all seven. Inkling-2-Mini also links an [acceptable use policy](https://thinkingmachines.ai/model-acceptable-use-policy/), to read before any real use in schools |
 | Takes images | Vision settings in `config.json` | All seven |
 | Engine support | [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) source code and the official recipes, not only the list of model names | All seven, with one condition below |
-| Fits one GPU | Weights against 92% of GPU memory | All seven. Tightest: Qwen3-VL-8B on the A10 and Qwen3.6-35B on the L40S |
+| Fits one GPU | Weights against GPU memory | All seven. Tightest: Gemma-4-E4B on the A10 and Qwen3.6-35B on the L40S |
 | Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with our two photos and the final prompts | All seven. The prompt is 1,388 to 2,719 tokens. With the longest reply we allow, that is at most 4,767 against a limit of 8,192. Urdu text survives unchanged |
 | Fixed version | Commit in [models.yaml](../configs/models.yaml) | Newest commit on 25 December |
 
-Nothing has run on a GPU yet. The smoke run (issue 4) and the full run (issue 5) show whether each model really works.
+The smoke run (issue 4) and the full run (issue 5) show whether each model really works on a GPU. Qwen3-VL-8B did not start on the A10 in two smoke runs. The engine keeps memory aside for images, which left 0.98 GiB for text where the model needs 1.12 GiB. Removing our 92% memory limit did not help, so it now runs on the L40S.
 
 **Condition for Inkling-2-Mini.** It ignores the `enable_thinking` switch and needs `reasoning_effort: none` instead. It also writes a short header before each reply, which forced JSON would block. The harness now sets both for it in [models.yaml](../configs/models.yaml).
 

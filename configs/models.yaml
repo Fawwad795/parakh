@@ -9,7 +9,7 @@ models:
   - {key: qwen3.8-27b-fp8, id: Qwen/Qwen3.8-27B-FP8,       weights_gb: 30.9, gpu: L40S, licence: apache-2.0, revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81}
   - {key: inkling-2-mini, id: thinkingmachines/Inkling-2-Mini, weights_gb: 20.2, gpu: L40S, licence: apache-2.0, revision: 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c, engine: {tokenizer_mode: inkling, enable_prefix_caching: false}, chat_kwargs: {reasoning_effort: none}, open_reply: true}
   - {key: qwen3.5-9b,     id: Qwen/Qwen3.5-9B,             weights_gb: 19.3, gpu: L40S, licence: apache-2.0, revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a}
-  - {key: qwen3-vl-8b,    id: Qwen/Qwen3-VL-8B-Instruct,   weights_gb: 17.5, gpu: A10,  licence: apache-2.0, revision: 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b}
+  - {key: qwen3-vl-8b,    id: Qwen/Qwen3-VL-8B-Instruct,   weights_gb: 17.5, gpu: L40S, licence: apache-2.0, revision: 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b}
   - {key: gemma-4-e4b,    id: google/gemma-4-E4B-it,       weights_gb: 16.0, gpu: A10,  licence: apache-2.0, revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c, engine: {mm_processor_kwargs: {max_soft_tokens: 1120}}}
 # Older or spare. Run by name with --models.
 optional:
