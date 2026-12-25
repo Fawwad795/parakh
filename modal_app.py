@@ -1,0 +1,217 @@
+"""GPU side. Commands:
+
+  modal run modal_app.py::fetch                                           download weights, no GPU
+  modal run modal_app.py::main --models qwen3-vl-8b,gemma-4-e4b --smoke   quick check
+  modal run modal_app.py::main                                            every model
+  modal run modal_app.py::volume --model qwen3-vl-8b --pages 500          throughput
+"""
+
+import datetime
+import json
+import math
+import time
+from pathlib import Path
+
+import modal
+
+ROOT = Path(__file__).parent
+WEIGHTS = "/root/.cache/huggingface"
+
+image = (
+    modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
+    .entrypoint([])
+    .apt_install("ffmpeg")
+    .uv_pip_install("vllm==0.35.0", "timm", "einops", "sentencepiece", "rapidfuzz", "pillow", "pyyaml")
+    .env({"HF_XET_HIGH_PERFORMANCE": "1", "PYTHONUTF8": "1"})
+    .add_local_python_source("parakh")
+)
+app = modal.App("parakh", image=image)
+weights = modal.Volume.from_name("parakh-weights", create_if_missing=True)
+
+
+@app.cls(gpu="A10", cpu=4, memory=24 * 1024, timeout=1200, scaledown_window=2,
+         volumes={WEIGHTS: weights}, retries=0, max_containers=1)
+class Grader:
+    model_json: str = modal.parameter()
+
+    @modal.method()
+    def run(self, requests: list[dict], quizzes: dict, cfg: dict) -> dict:
+        """requests: page, quiz, variant, mode, image, and optionally jitter (a seed)."""
+        import base64
+
+        from vllm import LLM, SamplingParams
+        from vllm.sampling_params import StructuredOutputsParams
+
+        from parakh import images, prompts
+
+        m = json.loads(self.model_json)
+        t0 = time.time()
+        llm = LLM(model=m["id"], revision=m["revision"], tokenizer_revision=m["revision"],
+                  dtype="bfloat16", max_model_len=8192, gpu_memory_utilization=0.92,
+                  max_num_seqs=32, limit_mm_per_prompt={"image": 1}, seed=2026,
+                  trust_remote_code=bool(m.get("trust_remote_code")), **m.get("engine", {}))
+        weights.commit()
+        load_s = time.time() - t0
+
+        t1 = time.time()
+        loaded: dict = {}
+        chats, params = [], []
+        for r in requests:
+            key = (r["page"], r["variant"])
+            if key not in loaded:
+                loaded[key] = images.variant(images.load(r["image"], cfg["max_side_px"]), r["variant"])
+            im = images.jitter(loaded[key], r["jitter"]) if "jitter" in r else loaded[key]
+            url = "data:image/jpeg;base64," + base64.b64encode(images.to_jpeg(im)).decode()
+            quiz = quizzes[r["quiz"]]
+            chats.append([{"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": url}},
+                {"type": "text", "text": prompts.prompt(r["mode"], quiz)},
+            ]}])
+            params.append(SamplingParams(
+                temperature=0, max_tokens=cfg["max_tokens"],
+                structured_outputs=StructuredOutputsParams(json=prompts.schema(r["mode"], len(quiz["items"]))),
+            ))
+        prep_s = time.time() - t1
+
+        t2 = time.time()
+        outs = llm.chat(chats, params, chat_template_kwargs={"enable_thinking": False})
+        infer_s = time.time() - t2
+        records = [
+            {"model": m["key"], **{k: r[k] for k in ("page", "quiz", "variant", "mode")},
+             "raw": o.outputs[0].text, "finish": o.outputs[0].finish_reason,
+             "tokens_in": len(o.prompt_token_ids), "tokens_out": len(o.outputs[0].token_ids)}
+            for r, o in zip(requests, outs)
+        ]
+        return {"records": records, "load_s": load_s, "prep_s": prep_s, "infer_s": infer_s}
+
+
+@app.function(cpu=4, memory=8 * 1024, timeout=1800, volumes={WEIGHTS: weights}, max_containers=4)
+def download(m: dict) -> str:
+    """Fetch weights on a cheap CPU container, so no GPU waits for a download."""
+    from huggingface_hub import snapshot_download
+
+    t0 = time.time()
+    snapshot_download(m["id"], revision=m["revision"], ignore_patterns=["*.gguf", "*.pth", "original/*"])
+    weights.commit()
+    return f"{m['key']}: ready in {time.time() - t0:.0f}s"
+
+
+@app.local_entrypoint()
+def fetch(models: str = ""):
+    for line in download.map(_pick(models), return_exceptions=True, order_outputs=False):
+        print(line)
+
+
+def _yaml(name):
+    import yaml
+
+    return yaml.safe_load((ROOT / "configs" / name).read_text(encoding="utf-8"))
+
+
+def _usd_per_second(gpu, cfg):
+    return (cfg["gpu_usd_per_second"][gpu] + cfg["cpu_cores"] * cfg["cpu_usd_per_core_second"]
+            + cfg["memory_gib"] * cfg["memory_usd_per_gib_second"])
+
+
+def _pages():
+    found = {}
+    for p in sorted((ROOT / "data" / "pages").iterdir()):
+        if p.suffix.lower() in {".jpg", ".jpeg", ".png"}:
+            quiz = p.stem.split("_")[0]
+            if quiz not in {"math", "urdu"}:
+                raise SystemExit(f"{p.name}: name pages like math_1.jpg or urdu_1.jpg")
+            found[p.stem] = (quiz, p.read_bytes())
+    if not found:
+        raise SystemExit("No photos in data/pages. Add math_1.jpg and urdu_1.jpg first.")
+    return found
+
+
+def _check_budget(worst, cfg):
+    print(f"Worst-case cost of this run: ${worst:.2f} (cap ${cfg['max_usd_per_run']})")
+    if worst > cfg["max_usd_per_run"]:
+        raise SystemExit("Over the cap in configs/run.yaml. Not starting.")
+
+
+def _pick(names, optional=False):
+    conf = _yaml("models.yaml")
+    known = {m["key"]: m for m in conf["models"] + conf["optional"]}
+    if not names:
+        return conf["models"]
+    bad = [n for n in names.split(",") if n not in known]
+    if bad:
+        raise SystemExit(f"Unknown model: {bad}. Choose from {list(known)}")
+    return [known[n] for n in names.split(",")]
+
+
+def _grader(m, cfg, containers=1):
+    return Grader.with_options(gpu=m["gpu"], timeout=cfg["timeout_seconds"], max_containers=containers)(
+        model_json=json.dumps(m))
+
+
+@app.local_entrypoint()
+def main(models: str = "", smoke: bool = False):
+    from parakh.images import VARIANTS
+    from parakh.prompts import MODES
+
+    cfg, quizzes, chosen, pages = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(models), _pages()
+    _check_budget(sum(_usd_per_second(m["gpu"], cfg) for m in chosen) * cfg["timeout_seconds"], cfg)
+    requests = [
+        {"page": name, "quiz": quiz, "variant": v, "mode": mode, "image": data}
+        for name, (quiz, data) in pages.items()
+        for v in (VARIANTS[:1] if smoke else VARIANTS)
+        for mode in MODES
+    ]
+    run_id = datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ("-smoke" if smoke else "")
+    out = ROOT / "results" / "runs" / run_id
+    out.mkdir(parents=True)
+    print(f"{len(chosen)} models, {len(pages)} pages, {len(requests)} requests each -> {out}")
+
+    calls = [(m, _grader(m, cfg).run.spawn(requests, quizzes, cfg)) for m in chosen]
+    timing = []
+    for m, call in calls:
+        row = {"model": m["key"], "id": m["id"], "revision": m["revision"], "gpu": m["gpu"],
+               "requests": len(requests), "usd_per_second": _usd_per_second(m["gpu"], cfg)}
+        try:
+            r = call.get()
+            with open(out / f"{m['key']}.jsonl", "w", encoding="utf-8") as f:
+                for rec in r["records"]:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            row.update({k: round(r[k], 2) for k in ("load_s", "prep_s", "infer_s")}, error=None)
+            print(f"done   {m['key']}: load {row['load_s']}s, inference {row['infer_s']}s")
+        except Exception as e:  # one broken model must not lose the others
+            row["error"] = f"{type(e).__name__}: {e}"[:500]
+            print(f"FAILED {m['key']}: {row['error']}")
+        timing.append(row)
+        (out / "timing.json").write_text(json.dumps(timing, indent=2), encoding="utf-8")
+    print(f"\nNext: python -m parakh.report results/runs/{run_id}")
+
+
+@app.local_entrypoint()
+def volume(model: str, pages: int = 500, containers: int = 1, mode: str = "direct"):
+    """Measure pages per second on slightly changed copies of our photos."""
+    cfg, quizzes, m, found = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(model)[0], list(_pages().items())
+    _check_budget(_usd_per_second(m["gpu"], cfg) * cfg["timeout_seconds"] * containers, cfg)
+    reqs = []
+    for i in range(pages):
+        name, (quiz, data) = found[i % len(found)]
+        reqs.append({"page": name, "quiz": quiz, "variant": "original", "mode": mode, "image": data, "jitter": i})
+    size = math.ceil(pages / containers)
+    shards = [reqs[i:i + size] for i in range(0, pages, size)]
+    grader = _grader(m, cfg, containers)
+    t0 = time.time()
+    parts = [c.get() for c in [grader.run.spawn(s, quizzes, cfg) for s in shards]]
+    wall = time.time() - t0
+    busy = sum(p["load_s"] + p["prep_s"] + p["infer_s"] for p in parts)
+    work = sum(p["prep_s"] + p["infer_s"] for p in parts)
+    res = {
+        "model": m["key"], "gpu": m["gpu"], "mode": mode, "pages": pages, "containers": len(shards),
+        "wall_s": round(wall, 1), "load_s_mean": round(sum(p["load_s"] for p in parts) / len(parts), 1),
+        "pages_per_s_per_gpu": round(pages / work, 3), "container_s": round(busy, 1),
+        "usd_measured": round(busy * _usd_per_second(m["gpu"], cfg), 4),
+        "cut_off_outputs": sum(r["finish"] == "length" for p in parts for r in p["records"]),
+        "note": "Pages are changed copies of our own photos. Cost leaves out container start-up.",
+    }
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    path = ROOT / "results" / f"volume-{stamp}-{m['key']}-{pages}.json"
+    path.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    print(json.dumps(res, indent=2))

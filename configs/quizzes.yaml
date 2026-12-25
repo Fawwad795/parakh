@@ -1,0 +1,29 @@
+# SAMPLE ONLY, to show the format. Issue 2 replaces these questions and adds marks per question.
+math:
+  title: Maths quiz
+  language: English
+  items:
+    - {q: 1,  question: "347 + 286", key: "633"}
+    - {q: 2,  question: "502 - 178", key: "324"}
+    - {q: 3,  question: "24 x 15", key: "360"}
+    - {q: 4,  question: "144 / 12", key: "12"}
+    - {q: 5,  question: "3/4 + 1/8", key: "7/8", accept: ["0.875"]}
+    - {q: 6,  question: "25% of 240", key: "60"}
+    - {q: 7,  question: "Area of a rectangle, 9 cm by 7 cm", key: "63 cm^2", accept: ["63", "63 cm2", "63 sq cm", "63 square cm"]}
+    - {q: 8,  question: "Solve 3x + 5 = 20", key: "x = 5", accept: ["5"]}
+    - {q: 9,  question: "2.5 x 4", key: "10", accept: ["10.0"]}
+    - {q: 10, question: "6 pens cost Rs 150. What do 10 pens cost?", key: "Rs 250", accept: ["250", "250 Rs", "Rs. 250"]}
+urdu:
+  title: Pakistan Studies quiz (Urdu)
+  language: Urdu
+  items:
+    - {q: 1,  question: "پاکستان کس تاریخ کو وجود میں آیا؟", key: "۱۴ اگست ۱۹۴۷"}
+    - {q: 2,  question: "پاکستان کا دارالحکومت کون سا ہے؟", key: "اسلام آباد"}
+    - {q: 3,  question: "قراردادِ لاہور کس سال منظور ہوئی؟", key: "۱۹۴۰"}
+    - {q: 4,  question: "پاکستان کے پہلے گورنر جنرل کون تھے؟", key: "قائداعظم محمد علی جناح", accept: ["قائداعظم", "محمد علی جناح"]}
+    - {q: 5,  question: "پاکستان کے پہلے وزیراعظم کون تھے؟", key: "لیاقت علی خان"}
+    - {q: 6,  question: "پاکستان کا قومی کھیل کون سا ہے؟", key: "ہاکی"}
+    - {q: 7,  question: "پاکستان کی بلند ترین چوٹی کون سی ہے؟", key: "کے ٹو", accept: ["K2"]}
+    - {q: 8,  question: "پاکستان کا قومی ترانہ کس نے لکھا؟", key: "حفیظ جالندھری"}
+    - {q: 9,  question: "پاکستان کا پہلا آئین کس سال نافذ ہوا؟", key: "۱۹۵۶"}
+    - {q: 10, question: "رقبے کے لحاظ سے پاکستان کا سب سے بڑا صوبہ کون سا ہے؟", key: "بلوچستان"}

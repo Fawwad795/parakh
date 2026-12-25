@@ -1,0 +1,10 @@
+# Prices in USD per second from modal.com/pricing (page copy of 24 December 2026).
+gpu_usd_per_second: {A10: 0.000275, L4: 0.000206, L40S: 0.000553, A100-80GB: 0.000747}
+cpu_usd_per_core_second: 0.0000131
+memory_usd_per_gib_second: 0.00000222
+cpu_cores: 4
+memory_gib: 24
+timeout_seconds: 1100
+max_usd_per_run: 5        # worst case = every container runs until its timeout
+max_side_px: 1536
+max_tokens: 1400

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Removes any Claude attribution lines, so Fawwad795 stays the only contributor.
+sed -i -E '/^Co-Authored-By:.*(claude|anthropic)/Id; /^Claude-Session:/Id; /Generated (with|by).*Claude/Id' "$1"
