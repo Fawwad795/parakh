@@ -116,9 +116,9 @@ window.fillDeck = function (slides) {
   var fix = D.repair, fixed = fix ? fix.models.filter(function (m) { return m.years.indexOf(fix.key) >= 0; }).length : 0;
   F.t_mistakes = fix && fixed ? cap(word(fixed)) + " of " + cap(word(fix.models.length)) + " Models Fixed a Wrong Answer" : "Open Models Can Quietly Fix a Wrong Answer";
   var mark = function (hit) { return '<svg width="24" height="20" viewBox="0 0 24 20"><circle cx="12" cy="10" r="7.5" fill="' + (hit === fix.key ? "#b3382f" : hit === fix.wrote ? "#ddeedd" : "#fff") + '" stroke="' + (hit === fix.key ? "#b3382f" : hit === fix.wrote ? "#0f4f4f" : "#8b8d94") + '" stroke-width="2"/></svg>'; };
-  var ours = fix ? '<div class="fix"><div><p class="cap"><b>Our run.</b> Asked only to copy the page:</p><img class="page" src="img/' + fix.img + '.jpg" alt="The student wrote ' + esc(fix.wrote) + '">' +
-    "<p>The student wrote " + esc(fix.wrote) + ".<br>The key says " + esc(fix.key) + '.</p></div><div><p class="cap">' + mark(fix.key) + " copied as " + esc(fix.key) + "\u2002" + mark(fix.wrote) + " as " + esc(fix.wrote) + "\u2002" + mark("") + ' as another year</p><div class="tries">' +
-    fix.models.map(function (m) { return "<span>" + esc(m.name) + "</span><span>" + m.years.map(mark).join("") + "</span>"; }).join("") + '</div><p class="cap">Dots: the original photo, a tilted copy, a dim and blurred copy.</p></div></div>' : "";
+  var ours = fix ? '<div class="fix"><div><p class="cap"><b>Our run.</b> Asked only to copy the page:</p><img class="page" src="img/' + fix.img + '.jpg" alt="My answer on the quiz page: ' + esc(fix.wrote) + '">' +
+    "<p>I answered " + esc(fix.wrote) + " on the quiz page.<br>The key says " + esc(fix.key) + '.</p></div><div><p class="cap">' + mark(fix.key) + " copied as " + esc(fix.key) + "\u2002" + mark(fix.wrote) + " as " + esc(fix.wrote) + "\u2002" + mark("") + ' as another year</p><div class="tries">' +
+    fix.models.map(function (m) { return "<span>" + esc(m.name) + "</span><span>" + m.years.map(mark).join("") + "</span>"; }).join("") + '</div><span class="chip note">Dots: the original photo, a tilted copy, a dim and blurred copy.</span></div></div>' : "";
 
   /* without that, the marks that differed most */
   var slips = (D.slips || []).slice(0, 2);
