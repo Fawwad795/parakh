@@ -1,0 +1,82 @@
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:block}
+@font-face{font-family:"STIX Two Text";src:url(fonts/stix-two-text.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"STIX Two Text";src:url(fonts/stix-two-text-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:block}
+@font-face{font-family:"Noto Nastaliq Urdu";src:url(fonts/noto-nastaliq-urdu.woff2) format("woff2");font-weight:400 700;font-display:block}
+:root{
+  --title-font:Figtree,"Segoe UI",sans-serif; --title-weight:800;   /* change the slide titles here */
+  --body-font:"STIX Two Text",Cambria,serif; --urdu-font:"Noto Nastaliq Urdu",serif; --ui-font:Figtree,"Segoe UI",sans-serif;
+  --ink:#26272b; --title:#17181c; --teal:#0f4f4f; --grey:#6d7078; --rule:#b9bbb4;
+  --input:#dce8f5; --model:#e6e0f3; --output:#ddeedd; --human:#fbe5d6; --edge:#4a4d55; --wrong:#b3382f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#e7e7e9;color:var(--ink);font-family:var(--ui-font)}
+
+/* ---------- editing view ---------- */
+#app{display:grid;grid-template:minmax(0,1fr) 40px / 216px minmax(0,1fr);height:100%}
+#pane{overflow-y:auto;background:#f6f6f7;border-right:1px solid #cfcfd3;padding:14px 12px 14px 6px;scrollbar-width:thin}
+.thumb{display:grid;grid-template-columns:26px 1fr;gap:6px;width:100%;padding:0;margin:0 0 14px;border:0;background:none;font:500 13px var(--ui-font);color:#55565c;text-align:right;cursor:pointer}
+.thumb>i{font-style:normal;padding-top:2px}
+.thumb>b{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;background:#fff;outline:1px solid #c9c9ce;border-radius:2px}
+.thumb:hover>b{outline:2px solid #a9aab1}
+.thumb[aria-current=true]>b{outline:3px solid var(--teal)}
+.thumb[aria-current=true]{color:var(--teal);font-weight:700}
+.thumb:focus-visible{outline:none}.thumb:focus-visible>b{outline:3px solid #17181c}
+.thumb .slide{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#desk{overflow:auto;display:grid;place-items:center;padding:24px}
+#holder{position:relative;flex:none;background:#fff;box-shadow:0 1px 5px #0003}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#bar{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 12px;background:#f6f6f7;border-top:1px solid #cfcfd3;font-size:13px;color:#3d3e44;white-space:nowrap}
+#bar .gap{flex:1}
+#bar button{display:grid;place-items:center;min-width:32px;height:30px;padding:0 6px;border:0;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer}
+#bar button:hover{background:#dedee2}#bar button:focus-visible{outline:2px solid var(--teal)}
+#bar button:disabled{opacity:.35;cursor:default;background:none}
+#bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#count{min-width:98px}#zoom{width:110px;accent-color:var(--teal)}#pct{min-width:46px}
+@media(max-width:760px){#app{grid-template-columns:104px minmax(0,1fr)}#pane{padding:8px 6px 8px 2px}.thumb{grid-template-columns:18px 1fr;gap:3px}#desk{padding:10px}#zoom,#pct,#in,#out{display:none!important}}
+
+/* ---------- present view ---------- */
+body.present{background:#000;cursor:none}body.present.mouse{cursor:default}
+body.present #app{display:block}
+body.present #pane,body.present #bar{display:none}
+body.present #desk{position:fixed;inset:0;padding:0;overflow:hidden}
+body.present #holder{box-shadow:none}
+#end{display:none;position:fixed;inset:0;place-items:start center;padding-top:16px;background:#000;color:#cfcfd3;font-size:16px}
+body.present.over #end{display:grid}
+
+/* ---------- a slide, always 1280 x 720 units ---------- */
+.slide{position:absolute;inset:0;width:1280px;height:720px;background:#fff;color:var(--ink);font:26px/1.4 var(--body-font);display:none;overflow:hidden;text-align:left}
+.slide.on,.thumb .slide{display:block}
+.marks{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;gap:14px;font:600 20px/38px var(--title-font);text-align:center}
+.marks span{width:62px;height:40px;border-radius:0 0 7px 7px;border:1.5px solid var(--grey);border-top:0;color:var(--ink);background:#fff}
+.marks .done{background:var(--teal);border-color:var(--teal);color:#fff}
+.marks .now{width:auto;min-width:300px;padding:0 28px;background:var(--title);border-color:var(--title);color:#fff}
+.slide h1{position:absolute;left:96px;right:96px;top:72px;margin:0;font:var(--title-weight) 46px/1.12 var(--title-font);letter-spacing:-.55px;color:var(--title);text-wrap:balance}
+.body{position:absolute;left:96px;right:96px;top:146px;bottom:88px}
+.foot{position:absolute;left:96px;right:96px;bottom:26px;padding-top:10px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;font-size:20px;line-height:26px;color:#4a4c52}
+.at{position:absolute;margin:0}
+.fig{display:block}.fig svg,svg.fig{display:block;width:100%;height:auto;overflow:visible}
+.cap{font-size:23px;line-height:1.35;margin:0}.cap b{font-weight:600}
+.ur{font-family:var(--urdu-font);direction:rtl;text-align:right;line-height:2.35}
+.pending{display:inline-grid;place-items:center;border:1.5px dashed #8b8d94;border-radius:4px;color:#5c5e65;font:italic 22px/1.25 var(--body-font);padding:4px 12px;background:#fff;text-align:center}
+table{border-collapse:collapse;font-size:24px}
+table.book{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}table.book th{font-weight:600;border-bottom:1px solid var(--ink)}table.book td,table.book th{padding:6px 16px;text-align:left}table.book td.ur{text-align:right}
+
+/* ---------- step by step ---------- */
+[data-step]{transition:opacity .45s ease}
+#stage .hid{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.thumb [data-until],.print [data-until]{display:none}
+#stage .slide.on{animation:in .25s ease}@keyframes in{from{opacity:0}}
+body:not(.present) #stage .slide.on{animation:none}
+.bar{transform-origin:left center;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+#stage .hid .bar,#stage .bar.hid{transform:scaleX(0)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ---------- PDF: open index.html?print ---------- */
+@page{size:1280px 720px;margin:0}
+body.print,html:has(body.print){overflow:visible;height:auto;background:#fff}
+.print #app{display:block;height:auto}.print #pane,.print #bar{display:none}
+.print #desk{display:block;padding:0;overflow:visible}
+.print #holder{box-shadow:none;width:auto!important;height:auto!important}
+.print #stage{position:static;transform:none!important;height:auto}
+.print .slide{display:block;position:relative;inset:auto;break-after:page;break-inside:avoid}
+.print .slide:last-child{break-after:auto}
