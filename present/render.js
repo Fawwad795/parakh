@@ -77,24 +77,27 @@ window.fillDeck = function (slides) {
 
   /* results chart */
   var svg = function (h, inner) { return '<svg class="at" style="left:0;top:0" width="1088" height="' + h + '" viewBox="0 0 1088 ' + h + '" font-size="22" fill="#26272b">' + inner + "</svg>"; };
-  var H = 398, top = 44, rows = order.length, rh = Math.min(48, (H - top - 64) / rows), x0 = 262;
+  var H = 398, top = 44, rows = order.length, rh = Math.min(48, (H - top - 64) / rows), x0 = 230;   /* the bars start at x0, after the logo and the name */
+  var SHORT = { "muse-glimmer-1.5-30b": "M-Glimmer" };   /* a shorter name for the chart. The table before it has the full one */
   var lim = best ? Math.ceil(Math.max(blindMean, Math.max.apply(null, ran.map(function (m) { return m.error_per_page; }))) + .5) : sum(D.max), sc = (1060 - x0) / lim;
   var axis = function (y, step, px) {
     var t = ""; for (var v = 0; v <= lim; v += step) t += '<text x="' + (px(v)) + '" y="' + (y + 26) + '" text-anchor="middle" font-size="19">' + v + "</text>"; return t;
   };
+  var CROWN = '<svg class="crown" data-step="3" viewBox="0 0 28 24" aria-hidden="true"><path d="M4.2 17.5 2.5 7.2l6.3 4.3L14 3.6l5.2 7.9 6.3-4.3-1.7 10.3z"/><path d="M4.5 21.3h19"/><circle cx="2.5" cy="6" r="1.7"/><circle cx="14" cy="2.6" r="1.7"/><circle cx="25.5" cy="6" r="1.7"/></svg>';   /* for the closest marks. It comes in with the bars */
   F.results = svg(H, order.map(function (m, i) {
     var y = top + i * rh, c = y + rh / 2, w = (m.error_per_page || 0) * sc, on = ties.indexOf(m) >= 0;
-    return '<text x="' + (x0 - 14) + '" y="' + (c + 7) + '" text-anchor="end"' + (on ? ' font-weight="600"' : "") + ">" + esc(m.name) + "</text>" +
-      (none(m.error_per_page) ? '<rect x="' + x0 + '" y="' + (y + 5) + '" width="' + (1060 - x0) + '" height="' + (rh - 10) + '" rx="3" fill="none" stroke="#8b8d94" stroke-dasharray="6 5" stroke-width="1.3"/><text x="' + (x0 + 24) + '" y="' + (c + 7) + '" font-style="italic" fill="#5c5e65">' + state(m) + "</text>" :
+    return (none(m.error_per_page) ? '<rect x="' + x0 + '" y="' + (y + 5) + '" width="' + (1060 - x0) + '" height="' + (rh - 10) + '" rx="3" fill="none" stroke="#8b8d94" stroke-dasharray="6 5" stroke-width="1.3"/><text x="' + (x0 + 24) + '" y="' + (c + 7) + '" font-style="italic" fill="#5c5e65">' + state(m) + "</text>" :
         '<rect class="bar" data-step="3" style="transform-box:fill-box" x="' + x0 + '" y="' + (y + 6) + '" width="' + Math.max(w, 1) + '" height="' + (rh - 12) + '" fill="' + (on ? "#0f4f4f" : "#e6e0f3") + '" stroke="#4a4d55"/><text data-step="3" x="' + (x0 + w + 10) + '" y="' + (c + 7) + '" class="halo">' + err(m.error_per_page) + "</text>");
   }).join("") + '<path d="M' + x0 + " " + top + "V" + (top + rows * rh) + 'H1070" fill="none" stroke="#26272b" stroke-width="1.5"/>' + axis(top + rows * rh, lim > 5 ? 2 : 1, function (v) { return x0 + v * sc; }) +
-    '<text x="' + (x0 + lim * sc / 2) + '" y="' + (top + rows * rh + 54) + '" text-anchor="middle" font-weight="600">Mark error per page (marks, out of ' + sum(D.max) + ')</text><text transform="translate(17 ' + (top + rows * rh / 2) + ') rotate(-90)" text-anchor="middle" font-weight="600">Model</text>' +
-    '<g data-step="2"><path d="M' + (x0 + blindMean * sc) + " " + (top - 8) + "V" + (top + rows * rh) + '" stroke="#b3382f" stroke-width="2" stroke-dasharray="7 5"/><text x="' + (x0 + blindMean * sc) + '" y="' + (top - 16) + '" text-anchor="middle" fill="#b3382f">full marks for everyone: ' + err(blindMean) + "</text></g>");
+    '<text x="' + (x0 + lim * sc / 2) + '" y="' + (top + rows * rh + 54) + '" text-anchor="middle" font-weight="600">Mark error per page - Averaged</text><text transform="translate(17 ' + (top + rows * rh / 2) + ') rotate(-90)" text-anchor="middle" font-weight="600">Model</text>' +
+    '<g data-step="2"><path d="M' + (x0 + blindMean * sc) + " " + (top - 8) + "V" + (top + rows * rh) + '" stroke="#b3382f" stroke-width="2" stroke-dasharray="7 5"/><text x="' + (x0 + blindMean * sc) + '" y="' + (top - 16) + '" text-anchor="middle" fill="#b3382f">full marks for everyone: ' + err(blindMean) + "</text></g>") + order.map(function (m, i) {
+    return '<span class="at who6" style="top:' + (top + i * rh) + "px;width:" + (x0 - 14) + "px;height:" + rh + 'px">' + (ties.indexOf(m) >= 0 ? CROWN : "") + logo(m.maker) + (ties.indexOf(m) >= 0 ? "<b>" : "<span>") + esc(SHORT[m.key] || m.name) + (ties.indexOf(m) >= 0 ? "</b>" : "</span>") + "</span>";
+  }).join("");
 
   /* maths against Urdu */
   var lim2 = both.length ? Math.ceil(Math.max.apply(null, both.map(function (m) { return Math.max(m.error_math, m.error_urdu); })) + .5) : sum(D.max), sx = 540 / lim2, r2 = Math.min(46, (H - top - 34) / rows);
   var dot = function (x, y, kind) { return '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="' + (kind === "urdu" ? "#0f4f4f" : "#fff") + '" stroke="#0f4f4f" stroke-width="2.5"/>'; };
-  lim = lim2;
+  lim = lim2; x0 = 262;
   F.subjects = svg(H, dot(x0 + 8, 16, "math") + '<text x="' + (x0 + 26) + '" y="23">Maths</text>' + dot(x0 + 128, 16, "urdu") + '<text x="' + (x0 + 146) + '" y="23">Urdu</text><text x="966" y="23" text-anchor="middle">Marked too high</text>' + order.map(function (m, i) {
     var c = top + i * r2 + r2 / 2, a = x0 + m.error_math * sx, b = x0 + m.error_urdu * sx, ok = both.indexOf(m) >= 0;
     return '<text x="' + (x0 - 20) + '" y="' + (c + 7) + '" text-anchor="end">' + esc(m.name) + "</text>" +
