@@ -7,8 +7,8 @@ from parakh.report import load_truth
 from parakh.score import cer, is_correct, item_rows, norm, parse, summarise, triage
 
 ROOT = Path(__file__).parents[1]
-QUIZ = yaml.safe_load((ROOT / "configs/quizzes.yaml").read_text(encoding="utf-8"))
-TRUTH = load_truth(ROOT / "data/truth.csv")
+QUIZ = yaml.safe_load((ROOT / "tests/sample_quizzes.yaml").read_text(encoding="utf-8"))
+TRUTH = load_truth(ROOT / "tests/sample_truth.csv")
 
 
 def rec(page, mode, raw):
