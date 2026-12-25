@@ -30,6 +30,10 @@ Eight models graded the same two pages, one maths and one Urdu, on 25 December 2
 
 Mark error is out of 10, and lower is better. Costs come from a very small batch. The full table, with read mode and photo quality, is in [summary.md](results/runs/20261225-123509/summary.md). [Examples from the benchmark](docs/benchmark-examples.md) shows what the best two models got right and wrong.
 
+## Grading 10,000 quizzes
+
+We estimate about 73 minutes and 37 USD on 10 GPUs, with every page graded both ways and a teacher checking the disagreements. This is worked out from a speed test on 500 changed copies of our own pages. [The plan](docs/volume-plan.md) has the numbers, the risks and what is not done yet.
+
 ## How it works
 
 ```mermaid
@@ -84,7 +88,8 @@ modal run modal_app.py::main --models qwen3-vl-8b,gemma-4-e4b --smoke
 modal run modal_app.py::main
 PARAKH_ENGINE=muse-glimmer-1.5-30b modal run modal_app.py::main --models muse-glimmer-1.5-30b   # needs its own vLLM build
 python -m parakh.report results/runs/<run-id> results/runs/<muse-run-id>   # one table for all eight
-modal run modal_app.py::volume --model <best> --pages 500
+modal run modal_app.py::volume --model <best> --pages 500 --containers 4
+python -m parakh.plan                         # time and cost for 10,000 pages
 ```
 
 Every run prints its worst-case cost first, and stops if that is above the cap in `configs/run.yaml`.
@@ -96,6 +101,7 @@ Every run prints its worst-case cost first, and stops if that is above the cap i
 | `configs/` | quizzes and keys, models, prices and limits |
 | `docs/model-choice.md` | the models we chose and why |
 | `docs/benchmark-examples.md` | what the best two models got right and wrong |
+| `docs/volume-plan.md` | how to grade 10,000 quizzes |
 | `docs/model-candidates.md` | leads for picking the models (issue 1) |
 | `data/` | page photos and the human marks |
 | `modal_app.py` | GPU runs on Modal with vLLM |
