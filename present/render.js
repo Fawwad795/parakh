@@ -63,7 +63,7 @@ window.fillDeck = function (slides) {
       var gaps = D.max.map(function (m, i) { return m - D.human[p].marks[i]; });
       return row(NAME[p] + ", my marks (<i>m</i>)", D.human[p].marks, sum(D.human[p].marks), 2, "background:var(--human)") + row(NAME[p] + ", gap |<i>m&#770;</i> − <i>m</i>|", gaps, blind[k], 3);
     }).join("") + "</table>";
-  F.blind = "Giving everyone full marks already scores " + num(blind[0]) + " on maths and " + num(blind[1]) + " on Urdu. A useful model has to do better than that.";
+  F.blind = "Giving everyone full marks, without reading the page, is only " + num(blind[0]) + " marks off on maths and " + num(blind[1]) + " on Urdu. A useful model must beat that and get close to 0, on right and wrong answers alike.";
 
   /* models */
   var big = Math.max.apply(null, M.map(function (m) { return m.size_gb || 0; }));
