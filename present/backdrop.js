@@ -9,7 +9,7 @@ window.setUpBackdrop = function (slide) {
   slide.insertBefore(back, slide.firstChild);
   var canvas = back.querySelector("canvas"), pen = canvas.getContext("2d"), dots = [];
   /* no dots behind the words: [left, top, right, bottom] of each line */
-  var WORDS = [[90, 156, 730, 216], [90, 224, 722, 284], [90, 292, 400, 356], [90, 386, 334, 418], [90, 420, 460, 454], [90, 456, 368, 490], [850, 602, 1160, 630], [90, 662, 684, 700], [1130, 662, 1190, 700]];
+  var WORDS = [[90, 156, 730, 216], [90, 224, 722, 284], [90, 292, 400, 356], [90, 386, 334, 418], [90, 420, 460, 454], [90, 456, 368, 490], [824, 602, 1160, 630], [90, 662, 684, 700], [1130, 662, 1190, 700]];
   for (var y = GAP / 2; y < 720; y += GAP) for (var x = GAP / 2; x < 1280; x += GAP) {
     if (!WORDS.some(function (w) { return x > w[0] && x < w[2] && y > w[1] && y < w[3]; })) dots.push({ x: x, y: y, dx: 0, dy: 0, vx: 0, vy: 0, heat: 0 });
   }

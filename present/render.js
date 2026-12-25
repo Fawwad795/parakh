@@ -51,7 +51,7 @@ window.fillDeck = function (slides) {
       '<svg class="at" style="left:0;top:4px;overflow:visible" width="296" height="430" viewBox="0 0 296 430">' + rings + "</svg>" +
       '<p class="at" style="left:0;top:442px;width:532px;font-size:24px"><b style="font-weight:600">' + h.title + "</b>, my mark: " + sum(h.marks) + " out of " + sum(D.max) + "</p>" +
       '<div class="at" style="left:316px;top:4px;width:212px">' + notes + "</div></div>";
-  }).join("");
+  }).join("") + '<svg class="at" style="left:541px;top:4px" width="2" height="466" aria-hidden="true"><path d="M1 0V466" stroke="#8b8d94" stroke-width="1.5" stroke-dasharray="7 6"/></svg>';   /* the dashed line between the two quizzes */
 
   /* the blind grader, worked out from my own marks */
   var row = function (label, cells, total, at, style) {
