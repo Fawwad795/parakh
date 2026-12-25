@@ -67,8 +67,10 @@ window.fillDeck = function (slides) {
 
   /* models */
   var big = Math.max.apply(null, M.map(function (m) { return m.size_gb || 0; }));
-  F.models = '<table class="book at" style="left:0;top:4px;width:1088px;font-size:23px;line-height:' + (M.length > 7 ? 1.12 : 1.4) + '"><tr><th style="width:330px">Model</th><th style="width:280px">Published by</th><th>Download</th><th style="width:160px">GPU</th></tr>' + M.map(function (m, i) {
-    return '<tr><td><span class="no">' + (i + 1) + "</span>" + esc(m.name) + (m.failed || m.not_run ? " <i>(" + state(m) + ")</i>" : "") + "</td><td>" + (m.maker ? esc(m.maker) : pending("to fill in", "font-size:18px;padding:0 8px")) + "</td><td>" +
+  var LOGOS = ["Google", "Meta", "Qwen", "Thinking Machines"];   /* img/logo-<name>.png, each company's own */
+  var logo = function (c) { return LOGOS.indexOf(c) < 0 ? "" : '<img class="logo" alt="" src="img/logo-' + c.toLowerCase().replace(/ /g, "-") + '.png">'; };
+  F.models = '<table class="book at" style="left:0;top:4px;width:1088px;font-size:23px;line-height:' + (M.length > 7 ? 1.12 : 1.4) + '"><tr><th style="width:330px">Model</th><th style="width:280px">Published by</th><th>Download</th><th style="width:160px">GPU used</th></tr>' + M.map(function (m, i) {
+    return '<tr><td><span class="no">' + (i + 1) + "</span>" + esc(m.name) + (m.failed || m.not_run ? " <i>(" + state(m) + ")</i>" : "") + "</td><td>" + (m.maker ? esc(m.maker) + logo(m.maker) : pending("to fill in", "font-size:18px;padding:0 8px")) + "</td><td>" +
       (m.size_gb ? '<span class="size" style="width:' + 170 * m.size_gb / big + 'px"></span>' + Math.round(m.size_gb) + " GB" : pending("to fill in", "font-size:18px;padding:0 8px")) + "</td><td>" +
       (m.gpu ? esc(m.gpu.replace("-", " ")) : pending("to fill in", "font-size:18px;padding:0 8px")) + "</td></tr>";
   }).join("") + "</table>";
