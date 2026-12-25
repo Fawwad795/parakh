@@ -27,12 +27,12 @@ Sources were read on 25 December 2026. Scores on this page were published by oth
 | Takes images | Vision settings in `config.json` | All seven |
 | Engine support | [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) source code and the official recipes, not only the list of model names | All seven, with one condition below |
 | Fits one GPU | Weights against 92% of GPU memory | All seven. Tightest: Qwen3-VL-8B on the A10 and Qwen3.6-35B on the L40S |
-| Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with the Urdu quiz page and the current prompt | All seven. The prompt is 1,425 to 2,124 tokens against a limit of 8,192, and Urdu text survives unchanged |
+| Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with our two photos and the final prompts | All seven. The prompt is 1,388 to 2,719 tokens. With the longest reply we allow, that is at most 4,767 against a limit of 8,192. Urdu text survives unchanged |
 | Fixed version | Commit in [models.yaml](../configs/models.yaml) | Newest commit on 25 December |
 
 Nothing has run on a GPU yet. The smoke run (issue 4) and the full run (issue 5) show whether each model really works.
 
-**Condition for Inkling-2-Mini.** It ignores the `enable_thinking` switch that our harness uses and needs `reasoning_effort: none` instead. It also writes a short header before each reply, which forced JSON would block. Issue 3 must handle both, or its result is not fair to the model.
+**Condition for Inkling-2-Mini.** It ignores the `enable_thinking` switch and needs `reasoning_effort: none` instead. It also writes a short header before each reply, which forced JSON would block. The harness now sets both for it in [models.yaml](../configs/models.yaml).
 
 ## Evidence
 
@@ -73,13 +73,13 @@ It must not run on vLLM 0.35.0, the newest release, and that is why it is not in
 
 - Support for version 1.5 was [merged on 21 December](https://github.com/vllm-project/vllm/pull/75696), after the 0.35.0 release on 8 December. The [recipe](https://recipes.vllm.ai/meta-models/Muse-Glimmer-1.5-30B) asks for 0.36.0 or newer.
 - Version 0.35.0 still loads it, because version 1.0 has the same model name. But it ignores the `use_ij_pos_encoding` setting and swaps height and width in the image positions. The scores would look real and be wrong.
-- With its reasoning parser on, [JSON output is ignored without an error](https://github.com/vllm-project/vllm/issues/75779). This bug is still open, so issue 3 must add the reply header itself and check that the output is really JSON.
+- With its reasoning parser on, [JSON output is ignored without an error](https://github.com/vllm-project/vllm/issues/75779). This bug is still open, so the harness writes the reply header itself and counts any reply that is not JSON as an error.
 - The recipe does not list the A100 for this version. The person who reported the JSON bug did run it on one.
 - Its card is about agents and coding, and says the model is not intended for people under 18. We found no handwriting result for it.
 
 ## If time allows
 
-**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little. Run alone, its worst case is a little over $0.94.
+**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little and `models.yaml` gives it 48 GiB. Run alone, its worst case is $1.00.
 
 ## Left out
 
