@@ -1,4 +1,4 @@
-# Parakh <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/parakh-urdu-dark.svg"><img src="docs/img/parakh-urdu-light.svg" alt="پرکھ" height="46" align="right"></picture>
+# Parakh <img src="docs/img/parakh-urdu.svg" alt="پرکھ" height="46" align="right">
 
 **Parakh** (Urdu: to test, to assess) grades handwritten quizzes with open-source vision-language models, and measures which model does it best.
 Internship Task for Elements.AI, due Friday 25 December 2026.
