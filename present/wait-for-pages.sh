@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Used by publish.sh and update.sh: waits until GitHub has built the latest commit, then prints the link.
 set -uo pipefail
-SLUG="$1"; HEAD_SHA="$(git rev-parse HEAD)"
+SLUG="$1"; HEAD_SHA="$2"
 LINK="$(gh api "repos/$SLUG/pages" --jq .html_url)" || LINK="https://${SLUG%%/*}.github.io/${SLUG##*/}/"
+LINK="${LINK%/}/present/"
 printf 'Waiting for GitHub to build the page'
 for _ in $(seq 1 "${TRIES:-30}"); do
   NOW="$(gh api "repos/$SLUG/pages/builds/latest" --jq '.status + " " + .commit' 2>/dev/null || true)"

@@ -52,7 +52,8 @@ body.present.over #end{display:grid}
 .marks .now{width:auto;min-width:300px;padding:0 28px;background:var(--title);border-color:var(--title);color:#fff}
 .slide h1{position:absolute;left:96px;right:96px;top:72px;margin:0;font:var(--title-weight) 46px/1.12 var(--title-font);letter-spacing:-.55px;color:var(--title);text-wrap:balance}
 .body{position:absolute;left:96px;right:96px;top:146px;bottom:88px}
-.foot{position:absolute;left:96px;right:96px;bottom:26px;padding-top:10px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;font-size:20px;line-height:26px;color:#4a4c52}
+.foot{position:absolute;left:96px;right:96px;bottom:26px;padding-top:10px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;font-size:20px;line-height:26px;color:#7a7c84;font-style:italic}
+.foot a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#7a7c8480}.foot a:hover{color:var(--teal);text-decoration-color:currentColor}
 .at{position:absolute;margin:0}
 .fig{display:block}.fig svg,svg.fig{display:block;width:100%;height:auto;overflow:visible}
 .cap{font-size:23px;line-height:1.35;margin:0}.cap b{font-weight:600}

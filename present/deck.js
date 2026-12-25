@@ -5,6 +5,7 @@
   var all = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
   var body = document.body, stage = $("#stage"), holder = $("#holder"), desk = $("#desk"), pane = $("#pane");
   var slides = all("#stage > .slide"), N = slides.length;
+  var shown = null;   /* which slide is on screen, and in which view */
   var i = 0, step = 1, zoom = 1, present = false, over = false, typed = "";
 
   /* bookmarks, bottom rule and numbers are drawn for every slide from data-section and data-foot */
@@ -23,6 +24,11 @@
     [s.dataset.foot || body.dataset.foot || "", (k + 1) + " / " + N].forEach(function (x) {
       var p = document.createElement("span"); p.textContent = x; f.appendChild(p);
     });
+    if (s.dataset.link) {   /* a link after the footer words, opened in a new tab */
+      var a = document.createElement("a"); a.href = s.dataset.link; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = s.dataset.link.replace(/^https?:\/\//, "");
+      f.firstChild.appendChild(document.createTextNode("\u2002\u00b7\u2002")); f.firstChild.appendChild(a);
+    }
     s.appendChild(m); s.appendChild(f);
   });
   if (window.fillDeck) window.fillDeck(slides);   /* the real deck puts its numbers in here */
@@ -69,6 +75,11 @@
     if (!present) thumbs[i].scrollIntoView({ block: "nearest" });
     $("#count").textContent = "Slide " + (i + 1) + " of " + N;
     $("#prev").disabled = i === 0; $("#next").disabled = i === N - 1;
+    var now = i + (present ? "p" : "e");
+    if (now !== shown) {   /* a slide with a film of its own listens for these */
+      if (shown !== null) slides[parseInt(shown, 10)].dispatchEvent(new Event("leave"));
+      shown = now; slides[i].dispatchEvent(new Event("enter"));
+    }
     try { history.replaceState(null, "", "#" + (i + 1)); } catch (e) { /* some viewers forbid it */ }
   }
   function go(k, st) { i = Math.max(0, Math.min(N - 1, k)); step = st || 1; over = false; show(); }
@@ -104,16 +115,20 @@
     if (/^\d$/.test(k)) { typed += k; return; }
     if (k === "Enter" && typed) { e.preventDefault(); go(+typed - 1, 1); typed = ""; return; }
     typed = "";
-    if (e.target.id === "zoom") return;
+    if (e.target.id === "zoom" || (k === "Enter" && e.target.tagName === "A")) return;
     if (!present && (k === " " || k === "Enter") && e.target.tagName === "BUTTON") return;
     var f = FORWARD.indexOf(k) >= 0, b = BACK.indexOf(k) >= 0;
     if (f || b) { e.preventDefault(); if (present) (f ? next : back)(); else go(i + (f ? 1 : -1), 1); }
     else if (k === "Home") { e.preventDefault(); go(0, 1); }
     else if (k === "End") { e.preventDefault(); go(N - 1, 1); }
   });
-  $("#desk").addEventListener("click", function () { if (present) next(); });
+  var left = 0;   /* when a link was last followed: a new tab ends full screen, but the show should wait here */
+  $("#desk").addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (a) { left = Date.now(); a.blur(); } else if (present) next();
+  });
   $("#end").addEventListener("click", stop);
-  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) stop(); fit(); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && Date.now() - left > 2000) stop(); fit(); });
   var idle; addEventListener("mousemove", function () {
     if (!present) return; body.classList.add("mouse"); clearTimeout(idle); idle = setTimeout(function () { body.classList.remove("mouse"); }, 1500);
   });
