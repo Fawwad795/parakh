@@ -92,7 +92,7 @@ window.fillDeck = function (slides) {
   var lim2 = both.length ? Math.ceil(Math.max.apply(null, both.map(function (m) { return Math.max(m.error_math, m.error_urdu); })) + .5) : sum(D.max), sx = 540 / lim2, r2 = Math.min(46, (H - top - 34) / rows);
   var dot = function (x, y, kind) { return '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="' + (kind === "urdu" ? "#0f4f4f" : "#fff") + '" stroke="#0f4f4f" stroke-width="2.5"/>'; };
   lim = lim2;
-  F.subjects = svg(H, dot(x0 + 8, 16, "math") + '<text x="' + (x0 + 26) + '" y="23">Maths</text>' + dot(x0 + 128, 16, "urdu") + '<text x="' + (x0 + 146) + '" y="23">Urdu</text><text x="966" y="23" text-anchor="middle">Wrong answers passed</text>' + order.map(function (m, i) {
+  F.subjects = svg(H, dot(x0 + 8, 16, "math") + '<text x="' + (x0 + 26) + '" y="23">Maths</text>' + dot(x0 + 128, 16, "urdu") + '<text x="' + (x0 + 146) + '" y="23">Urdu</text><text x="966" y="23" text-anchor="middle">Marked too high</text>' + order.map(function (m, i) {
     var c = top + i * r2 + r2 / 2, a = x0 + m.error_math * sx, b = x0 + m.error_urdu * sx, ok = both.indexOf(m) >= 0;
     return '<text x="' + (x0 - 20) + '" y="' + (c + 7) + '" text-anchor="end">' + esc(m.name) + "</text>" +
       (ok ? '<g data-step="2"><path d="M' + a + " " + c + "H" + b + '" stroke="#4a4d55" stroke-width="2"/>' + dot(a, c, "math") + (a === b ? '<path d="M' + a + " " + (c - 8.5) + "a8.5 8.5 0 0 1 0 17z" + '" fill="#0f4f4f"/>' : dot(b, c, "urdu")) + "</g>" :
@@ -101,13 +101,13 @@ window.fillDeck = function (slides) {
       '<path d="M' + x0 + " " + (top + i * r2 + r2) + 'H1070" stroke="#dcdde0"/>';
   }).join("") + '<path d="M' + x0 + " " + top + "V" + (top + rows * r2) + "H" + (x0 + 550) + '" fill="none" stroke="#26272b" stroke-width="1.5"/>' + axis(top + rows * r2, lim2 > 5 ? 2 : 1, function (v) { return x0 + v * sx; }));
 
-  /* our own run: a wrong answer that models copied out as the right one. One dot for each try. */
-  var fix = D.repair, fixed = fix ? fix.models.filter(function (m) { return m.tries.some(Boolean); }).length : 0;
+  /* our own run: a wrong answer that models copied out as the right one. One dot for each photo of the page. */
+  var fix = D.repair, fixed = fix ? fix.models.filter(function (m) { return m.years.indexOf(fix.key) >= 0; }).length : 0;
   F.t_mistakes = fix && fixed ? cap(word(fixed)) + " of " + cap(word(fix.models.length)) + " Models Fixed a Wrong Answer" : "Open Models Can Quietly Fix a Wrong Answer";
-  var mark = function (hit) { return '<svg width="24" height="20" viewBox="0 0 24 20"><circle cx="12" cy="10" r="7.5" fill="' + (hit ? "#b3382f" : "#fff") + '" stroke="' + (hit ? "#b3382f" : "#4a4d55") + '" stroke-width="2"/></svg>'; };
+  var mark = function (hit) { return '<svg width="24" height="20" viewBox="0 0 24 20"><circle cx="12" cy="10" r="7.5" fill="' + (hit === fix.key ? "#b3382f" : hit === fix.wrote ? "#ddeedd" : "#fff") + '" stroke="' + (hit === fix.key ? "#b3382f" : hit === fix.wrote ? "#0f4f4f" : "#8b8d94") + '" stroke-width="2"/></svg>'; };
   var ours = fix ? '<div class="fix"><div><p class="cap"><b>Our run.</b> Asked only to copy the page:</p><img class="page" src="img/' + fix.img + '.jpg" alt="The student wrote ' + esc(fix.wrote) + '">' +
-    "<p>The student wrote " + esc(fix.wrote) + ".<br>The key says " + esc(fix.key) + '.</p></div><div><p class="cap">' + mark(1) + " copied as " + esc(fix.key) + "\u2003" + mark(0) + ' copied as anything else</p><div class="tries">' +
-    fix.models.map(function (m) { return "<span>" + esc(m.name) + "</span><span>" + m.tries.map(mark).join("") + "</span>"; }).join("") + "</div></div></div>" : "";
+    "<p>The student wrote " + esc(fix.wrote) + ".<br>The key says " + esc(fix.key) + '.</p></div><div><p class="cap">' + mark(fix.key) + " copied as " + esc(fix.key) + "\u2002" + mark(fix.wrote) + " as " + esc(fix.wrote) + "\u2002" + mark("") + ' as another year</p><div class="tries">' +
+    fix.models.map(function (m) { return "<span>" + esc(m.name) + "</span><span>" + m.years.map(mark).join("") + "</span>"; }).join("") + '</div><p class="cap">Dots: the original photo, a tilted copy, a dim and blurred copy.</p></div></div>' : "";
 
   /* without that, the marks that differed most */
   var slips = (D.slips || []).slice(0, 2);

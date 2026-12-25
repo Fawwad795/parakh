@@ -27,4 +27,4 @@ b{font-weight:600}
 #stage .slide[data-at="2"] .tok[data-on="2"],#stage .slide[data-at="3"] .tok[data-on="3"],#stage .slide[data-at="4"] .tok[data-on="4"]{animation:travel 1.5s var(--d,0s) ease-in-out both}
 @keyframes travel{0%{offset-distance:0;opacity:0}12%,85%{opacity:1}to{offset-distance:100%;opacity:0}}
 .fix{display:grid;grid-template-columns:360px 1fr;gap:44px;font-size:22px;line-height:1.3}.fix p{margin:0 0 8px}.fix .page{display:block;max-width:100%;max-height:120px;margin:0 0 8px}.fix .cap{font-size:21px}.fix svg{vertical-align:-3px}
-.tries{display:grid;grid-template-columns:repeat(4,max-content);gap:0 16px;justify-content:start;align-items:center;border-top:1.5px solid var(--ink)}.tries span{padding:7px 0;white-space:nowrap}.tries span:nth-child(4n+2){padding-right:44px}
+.tries{display:grid;grid-template-columns:repeat(4,max-content);gap:0 16px;justify-content:start;align-items:center;border-top:1.5px solid var(--ink)}.tries{margin-bottom:8px}.tries span{padding:4px 0;white-space:nowrap}.tries span:nth-child(4n+2){padding-right:44px}
