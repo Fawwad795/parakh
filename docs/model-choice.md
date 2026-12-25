@@ -79,7 +79,7 @@ It must not run on vLLM 0.35.0, the newest release, and that is why it is not in
 
 ## If time allows
 
-**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little. It costs at least $0.94 at worst if run alone.
+**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little. Run alone, its worst case is a little over $0.94.
 
 ## Left out
 
