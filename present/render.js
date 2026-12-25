@@ -45,13 +45,13 @@ window.fillDeck = function (slides) {
       return '<ellipse class="ring" data-step="' + (j + 2) + '" cx="' + m.ring[0] + '" cy="' + m.ring[1] + '" rx="' + m.ring[2] + '" ry="' + m.ring[3] + '"/>';
     }).join("");
     var notes = h.mistakes.map(function (m, j) {
-      return '<div data-step="' + (j + 2) + '" class="slip"><img src="img/' + p + "_1_" + m.crop + '.jpg" alt="' + esc(m.alt) + '"><span>' + (m.key ? "Key: " + (urdu(m.key) ? '<span class="ur" style="line-height:1.6">' + esc(m.key) + "</span>" : m.key) : m.note) + "</span></div>";
+      return '<div data-step="' + (j + 2) + '" class="slip"><img src="img/' + p + "_1_" + m.crop + '.jpg" alt="' + esc(m.alt) + '"><span>' + (m.key ? 'Key: <span class="chip key' + (urdu(m.key) ? ' ur">' + esc(m.key) : '">' + m.key) + "</span>" : m.note) + "</span></div>";
     }).join("");
     return '<div class="at" style="left:' + x + 'px;top:0;width:532px;height:486px"><img class="at page" src="img/' + p + '_1.jpg" alt="The answered ' + NAME[p] + ' quiz" style="left:0;top:4px;width:296px">' +
       '<svg class="at" style="left:0;top:4px;overflow:visible" width="296" height="430" viewBox="0 0 296 430">' + rings + "</svg>" +
-      '<p class="at" style="left:0;top:442px;width:532px;font-size:24px"><b style="font-weight:600">' + h.title + "</b>, my mark: " + sum(h.marks) + " out of " + sum(D.max) + "</p>" +
+      '<p class="at" style="left:0;top:442px;width:532px;font-size:24px"><b style="font-weight:600">' + h.title + "</b>, my mark: <span class=\"chip mark\">" + sum(h.marks) + " out of " + sum(D.max) + "</span></p>" +
       '<div class="at" style="left:316px;top:4px;width:212px">' + notes + "</div></div>";
-  }).join("") + '<svg class="at" style="left:541px;top:4px" width="2" height="466" aria-hidden="true"><path d="M1 0V466" stroke="#8b8d94" stroke-width="1.5" stroke-dasharray="7 6"/></svg>';   /* the dashed line between the two quizzes */
+  }).join("") + '<svg class="at" style="left:541px;top:4px" width="2" height="474" aria-hidden="true"><path d="M1 0V474" stroke="#8b8d94" stroke-width="1.5" stroke-dasharray="7 6"/></svg>';   /* the dashed line between the two quizzes */
 
   /* the blind grader, worked out from my own marks */
   var row = function (label, cells, total, at, style) {
@@ -75,7 +75,7 @@ window.fillDeck = function (slides) {
 
   /* results chart */
   var svg = function (h, inner) { return '<svg class="at" style="left:0;top:0" width="1088" height="' + h + '" viewBox="0 0 1088 ' + h + '" font-size="22" fill="#26272b">' + inner + "</svg>"; };
-  var H = 398, top = 44, rows = order.length, rh = Math.min(48, (H - top - 34) / rows), x0 = 262;
+  var H = 398, top = 44, rows = order.length, rh = Math.min(48, (H - top - 64) / rows), x0 = 262;
   var lim = best ? Math.ceil(Math.max(blindMean, Math.max.apply(null, ran.map(function (m) { return m.error_per_page; }))) + .5) : sum(D.max), sc = (1060 - x0) / lim;
   var axis = function (y, step, px) {
     var t = ""; for (var v = 0; v <= lim; v += step) t += '<text x="' + (px(v)) + '" y="' + (y + 26) + '" text-anchor="middle" font-size="19">' + v + "</text>"; return t;
@@ -86,6 +86,7 @@ window.fillDeck = function (slides) {
       (none(m.error_per_page) ? '<rect x="' + x0 + '" y="' + (y + 5) + '" width="' + (1060 - x0) + '" height="' + (rh - 10) + '" rx="3" fill="none" stroke="#8b8d94" stroke-dasharray="6 5" stroke-width="1.3"/><text x="' + (x0 + 24) + '" y="' + (c + 7) + '" font-style="italic" fill="#5c5e65">' + state(m) + "</text>" :
         '<rect class="bar" data-step="3" style="transform-box:fill-box" x="' + x0 + '" y="' + (y + 6) + '" width="' + Math.max(w, 1) + '" height="' + (rh - 12) + '" fill="' + (on ? "#0f4f4f" : "#e6e0f3") + '" stroke="#4a4d55"/><text data-step="3" x="' + (x0 + w + 10) + '" y="' + (c + 7) + '" class="halo">' + err(m.error_per_page) + "</text>");
   }).join("") + '<path d="M' + x0 + " " + top + "V" + (top + rows * rh) + 'H1070" fill="none" stroke="#26272b" stroke-width="1.5"/>' + axis(top + rows * rh, lim > 5 ? 2 : 1, function (v) { return x0 + v * sc; }) +
+    '<text x="' + (x0 + lim * sc / 2) + '" y="' + (top + rows * rh + 54) + '" text-anchor="middle" font-weight="600">Mark error per page (marks, out of ' + sum(D.max) + ')</text><text transform="translate(17 ' + (top + rows * rh / 2) + ') rotate(-90)" text-anchor="middle" font-weight="600">Model</text>' +
     '<g data-step="2"><path d="M' + (x0 + blindMean * sc) + " " + (top - 8) + "V" + (top + rows * rh) + '" stroke="#b3382f" stroke-width="2" stroke-dasharray="7 5"/><text x="' + (x0 + blindMean * sc) + '" y="' + (top - 16) + '" text-anchor="middle" fill="#b3382f">full marks for everyone: ' + err(blindMean) + "</text></g>");
 
   /* maths against Urdu */
