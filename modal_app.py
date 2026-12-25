@@ -38,7 +38,9 @@ def _models():
 
 def _image():
     if ENGINE and modal.is_local():
-        base = modal.Image.from_registry(_models()[1][ENGINE]["image"]).entrypoint([])
+        # The official engine images only have python3, and Modal looks for python.
+        link = ["RUN ln -sf $(command -v python3) /usr/local/bin/python"]
+        base = modal.Image.from_registry(_models()[1][ENGINE]["image"], setup_dockerfile_commands=link).entrypoint([])
         base = base.uv_pip_install("rapidfuzz", "pillow", "pyyaml")
     else:
         base = (
