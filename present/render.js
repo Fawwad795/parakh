@@ -57,7 +57,7 @@ window.fillDeck = function (slides) {
   var row = function (label, cells, total, at, style) {
     return "<tr" + (at ? ' data-step="' + at + '"' : "") + ' style="' + (style || "") + '"><td>' + label + "</td>" + cells.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "<td><b>" + total + "</b></td></tr>";
   };
-  F.errortable = '<table class="book num"><tr><th></th>' + D.max.map(function (m, i) { return "<th>Q" + (i + 1) + "</th>"; }).join("") + "<th>Page</th></tr>" +
+  F.errortable = '<table class="book num"><tr><th></th>' + D.max.map(function (m, i) { return "<th>Q" + (i + 1) + "</th>"; }).join("") + "<th>Total</th></tr>" +
     row("Marks available", D.max, sum(D.max)) +
     P.map(function (p, k) {
       var gaps = D.max.map(function (m, i) { return m - D.human[p].marks[i]; });
