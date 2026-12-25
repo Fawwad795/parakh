@@ -1,5 +1,5 @@
 .cover .marks{display:none}
-.cover h1{font-size:62px;line-height:1.1;top:152px;right:500px;letter-spacing:-.9px;text-wrap:wrap}
+.cover h1{font-size:58px;line-height:1.1;top:152px;right:500px;letter-spacing:-.9px;text-wrap:wrap}
 .who{left:0;top:242px;font-size:24px;line-height:1.45;color:#73767e}.who b{color:#5a5d65}
 .cta{left:0;top:384px;z-index:2;display:flex;align-items:center;gap:12px;padding:13px 22px 13px 18px;border-radius:999px;background:var(--title);color:#fff;font:600 21px/26px var(--title-font);text-decoration:none;box-shadow:0 2px 4px #17181c26,0 10px 22px -6px #17181c59;transition:background .2s}
 .cta:hover,.cta:focus-visible{background:var(--teal)}.cta:focus-visible{outline:3px solid #0f4f4f66;outline-offset:3px}
