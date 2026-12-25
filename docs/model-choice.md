@@ -27,7 +27,7 @@ Sources were read on 25 December 2026. Scores on this page were published by oth
 | Takes images | Vision settings in `config.json` | All seven |
 | Engine support | [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) source code and the official recipes, not only the list of model names | All seven, with one condition below |
 | Fits one GPU | Weights against 92% of GPU memory | All seven. Tightest: Qwen3-VL-8B on the A10 and Qwen3.6-35B on the L40S |
-| Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with our two photos and the final prompts | All seven. The prompt is 1,388 to 2,662 tokens. With the longest reply we allow, that is at most 4,710 against a limit of 8,192. Urdu text survives unchanged |
+| Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with our two photos and the final prompts | All seven. The prompt is 1,388 to 2,719 tokens. With the longest reply we allow, that is at most 4,767 against a limit of 8,192. Urdu text survives unchanged |
 | Fixed version | Commit in [models.yaml](../configs/models.yaml) | Newest commit on 25 December |
 
 Nothing has run on a GPU yet. The smoke run (issue 4) and the full run (issue 5) show whether each model really works.
@@ -79,7 +79,7 @@ It must not run on vLLM 0.35.0, the newest release, and that is why it is not in
 
 ## If time allows
 
-**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little. Run alone, its worst case is a little over $0.94.
+**Qwen4-35B-A3B** (3 December 2026) also needs its own official image, given in its [recipe](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B). It keeps about 20 GB in normal memory, so the 24 GiB in `run.yaml` is too little and `models.yaml` gives it 48 GiB. Run alone, its worst case is $1.00.
 
 ## Left out
 

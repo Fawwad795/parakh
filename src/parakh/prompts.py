@@ -66,7 +66,8 @@ def prompt(mode: str, quiz: dict) -> str:
         kind = "long question, " if i.get("long") else ""
         lines.append(f"Q{i['q']} ({kind}maximum {marks(i)}): {i['question']}")
         if mode == "direct":
-            lines.append(f"  Answer key: {i['key']}")
+            also = "; ".join(i.get("accept", []))
+            lines.append(f"  Answer key: {i['key']}" + (f" (also right: {also})" if also else ""))
             if i.get("long"):
                 lines += _scheme(i)
     lines.append(f"Return only JSON: {_example(mode, quiz)}")

@@ -12,25 +12,31 @@ DIGITS = {ord(c): str(i % 10) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹٠١٢�
 LETTERS = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ە": "ہ", "ه": "ہ", "ۃ": "ہ", "ة": "ہ", "أ": "ا", "إ": "ا"})
 
 
-def norm(text: str) -> str:
-    """Same text, different typing: digits, Arabic letter forms, diacritics, spaces, punctuation."""
-    t = str(text).replace("\x0crac", "\\frac").replace("\times", "x")  # LaTeX that JSON read as control characters
+def norm(text: str, brackets: bool = False) -> str:
+    """Same text, different typing: digits, Arabic letter forms, diacritics, spaces, punctuation.
+    Brackets change the meaning of a sum, so the marking rule keeps them."""
+    t = str(text)
+    for read, latex in (("\x0crac", "\\frac"), ("\x09ext", "\\text"), ("\x09imes", "\\times"), ("\x0dight", "\\right")):
+        t = t.replace(read, latex)  # LaTeX that JSON read as control characters
+    t = re.sub(r"\\(text|mathrm|left|right)(?![a-z])", "", t.replace("\\times", "x"))
     t = unicodedata.normalize("NFKC", t).translate(DIGITS).translate(LETTERS).lower()
     t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn" or c in "\u0653\u0654")
     t = unicodedata.normalize("NFC", t).replace("\u00d7", "x").replace("\u2044", "/").replace("\u2212", "-")
     t = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r" \1/\2", t)  # LaTeX fractions
     t = re.sub(r"(?<=\d)\s+(?=\d+/\d)", "_", t.strip())  # 1 7/12 is not 17/12
     t = re.sub(r"[\u200b-\u200f\u0640$\\{}]", "", t)
-    return re.sub(r"[^\w./=^%+-]+", "", t).strip(".")
+    t = re.sub(r"[^\w./=^%+()-]+" if brackets else r"[^\w./=^%+-]+", "", t).strip(".")
+    t = re.sub(r"(^|=)\+", r"\1", t)  # x = +8 is x = 8
+    return re.sub(r"(?<=\d)(ء|/-$)", "", t)  # the Urdu year sign, and Rs 2040/-
 
 
 def is_correct(answer: str, item: dict) -> int:
     """Our rule for `read` mode. Numbers must match exactly, words may be one letter in five off."""
-    a = norm(answer)
+    a = norm(answer, brackets=True)
     if not a:
         return 0
     for key in [item["key"], *item.get("accept", [])]:
-        k = norm(key)
+        k = norm(key, brackets=True)
         if a == k:
             return 1
         if not re.search(r"\d", k) and not re.search(r"\d", a):
@@ -49,7 +55,7 @@ def cer(answer: str, truth: str) -> float:
 def _json(raw: str) -> dict | None:
     m = re.search(r"\{.*\}", raw or "", re.S)
     try:
-        out = json.loads(m.group(0)) if m else None
+        out = json.loads(m.group(0), strict=False) if m else None
     except ValueError:
         return None
     return out if isinstance(out, dict) else None
@@ -129,7 +135,7 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def rank_key(entry: dict) -> tuple:
-    """Lowest mark error in direct mode, then fewest wrong answers passed, then cheapest."""
+    """Lowest mark error in direct mode, then fewest wrong answers passed, then cheapest in direct mode."""
     d = entry["direct"]
     return d["mark_error"], d["wrong_answers_passed"] or 0, entry["usd_per_1000_pages"]
 

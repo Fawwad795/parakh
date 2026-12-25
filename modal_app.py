@@ -10,6 +10,7 @@ A model with its own `image` in configs/models.yaml runs alone, with that engine
 """
 
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -78,9 +79,7 @@ class Grader:
         weights.commit()
         load_s = time.time() - t0
 
-        t1 = time.time()
         loaded: dict = {}
-        chats, params = [], []
 
         def limits(schema):
             return SamplingParams(temperature=0, max_tokens=cfg["max_tokens"],
@@ -98,43 +97,56 @@ class Grader:
                 how["chat_template"] = llm.get_tokenizer().get_chat_template() + header
             return llm.chat(messages, sampling, **how)
 
-        for r in requests:
+        def chat(r):
             key = (r["page"], r["variant"])
             if key not in loaded:
                 loaded[key] = images.variant(images.load(r["image"], cfg["max_side_px"]), r["variant"])
             im = images.jitter(loaded[key], r["jitter"]) if "jitter" in r else loaded[key]
             url = "data:image/jpeg;base64," + base64.b64encode(images.to_jpeg(im)).decode()
-            quiz = quizzes[r["quiz"]]
-            chats.append([{"role": "user", "content": [
+            return [{"role": "user", "content": [
                 {"type": "image_url", "image_url": {"url": url}},
-                {"type": "text", "text": prompts.prompt(r["mode"], quiz)},
-            ]}])
-            params.append(limits(prompts.schema(r["mode"], quiz)))
-        prep_s = time.time() - t1
+                {"type": "text", "text": prompts.prompt(r["mode"], quizzes[r["quiz"]])},
+            ]}]
 
-        t2 = time.time()
-        outs = ask(chats, params)
-        # Second step of read mode: the model marks its own copy of each long answer, without the photo.
-        todo = []
-        for n, (r, o) in enumerate(zip(requests, outs)):
-            if r["mode"] == "read":
-                copied = score.parse(o.outputs[0].text, quizzes[r["quiz"]]) or {}
+        def mark_long(ids):
+            """Second step of read mode: the model marks its own copy of each long answer, without the photo."""
+            todo = []
+            for n in ids:
+                quiz = quizzes[requests[n]["quiz"]]
+                copied = score.parse(outs[n].outputs[0].text, quiz) or {}
                 todo += [(n, i, str(copied[i["q"]].get("student_answer", "")))
-                         for i in quizzes[r["quiz"]]["items"] if i.get("long") and i["q"] in copied]
+                         for i in quiz["items"] if i.get("long") and i["q"] in copied]
+            if todo:
+                marked = ask([[{"role": "user", "content": prompts.long_prompt(i, text)}] for _, i, text in todo],
+                             [limits(prompts.long_schema(i)) for _, i, _ in todo])
+                for (n, i, _), o in zip(todo, marked):
+                    second.setdefault(n, {})[str(i["q"])] = o.outputs[0].text
+
+        # Direct mode goes first and is timed alone, image work included, because its cost can break a tie.
+        outs: dict = {}
         second: dict = {}
-        if todo:
-            marked = ask([[{"role": "user", "content": prompts.long_prompt(i, text)}] for _, i, text in todo],
-                         [limits(prompts.long_schema(i)) for _, i, _ in todo])
-            for (n, i, _), o in zip(todo, marked):
-                second.setdefault(n, {})[str(i["q"])] = o.outputs[0].text
-        infer_s = time.time() - t2
+        mode_s: dict = {}
+        problem = None
+        for mode in prompts.MODES:
+            ids = [n for n, r in enumerate(requests) if r["mode"] == mode]
+            if not ids:
+                continue
+            t1 = time.time()
+            outs.update(zip(ids, ask([chat(requests[n]) for n in ids],
+                                     [limits(prompts.schema(mode, quizzes[requests[n]["quiz"]])) for n in ids])))
+            if mode == "read":
+                try:
+                    mark_long(ids)
+                except Exception as e:  # keep the finished marks, and count the long question as failed
+                    problem = f"Marking the copied long answers failed: {type(e).__name__}: {e}"[:500]
+            mode_s[mode] = time.time() - t1
         records = [
             {"model": m["key"], **{k: r[k] for k in ("page", "quiz", "variant", "mode")},
-             "raw": o.outputs[0].text, "long_raw": second.get(n, {}), "finish": o.outputs[0].finish_reason,
-             "tokens_in": len(o.prompt_token_ids), "tokens_out": len(o.outputs[0].token_ids)}
-            for n, (r, o) in enumerate(zip(requests, outs))
+             "raw": outs[n].outputs[0].text, "long_raw": second.get(n, {}), "finish": outs[n].outputs[0].finish_reason,
+             "tokens_in": len(outs[n].prompt_token_ids), "tokens_out": len(outs[n].outputs[0].token_ids)}
+            for n, r in enumerate(requests)
         ]
-        return {"records": records, "load_s": load_s, "prep_s": prep_s, "infer_s": infer_s}
+        return {"records": records, "load_s": load_s, "mode_s": mode_s, "problem": problem}
 
 
 @app.function(cpu=4, memory=8 * 1024, timeout=1800, volumes={WEIGHTS: weights}, max_containers=4)
@@ -154,9 +166,25 @@ def fetch(models: str = ""):
         print(line)
 
 
-def _usd_per_second(gpu, cfg):
-    return (cfg["gpu_usd_per_second"][gpu] + cfg["cpu_cores"] * cfg["cpu_usd_per_core_second"]
-            + cfg["memory_gib"] * cfg["memory_usd_per_gib_second"])
+def _memory_gib(m, cfg):
+    return m.get("memory_gib", cfg["memory_gib"])
+
+
+def _usd_per_second(m, cfg):
+    return (cfg["gpu_usd_per_second"][m["gpu"]] + cfg["cpu_cores"] * cfg["cpu_usd_per_core_second"]
+            + _memory_gib(m, cfg) * cfg["memory_usd_per_gib_second"])
+
+
+def _settings(requests, quizzes, cfg):
+    """A short code for everything the models are given. The report only compares runs with the same code."""
+    from parakh import prompts
+
+    parts = [cfg["max_side_px"], cfg["max_tokens"]]
+    parts += [[r["page"], r["variant"], r["mode"], hashlib.sha256(r["image"]).hexdigest()] for r in requests]
+    for quiz in quizzes.values():
+        parts += [[prompts.prompt(mode, quiz), prompts.schema(mode, quiz)] for mode in prompts.MODES]
+        parts += [[prompts.long_prompt(i, ""), prompts.long_schema(i)] for i in quiz["items"] if i.get("long")]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:12]
 
 
 def _pages():
@@ -196,8 +224,8 @@ def _check_engine(chosen):
 
 
 def _grader(m, cfg, containers=1):
-    return Grader.with_options(gpu=m["gpu"], timeout=cfg["timeout_seconds"], max_containers=containers)(
-        model_json=json.dumps(m))
+    return Grader.with_options(gpu=m["gpu"], cpu=cfg["cpu_cores"], memory=_memory_gib(m, cfg) * 1024,
+                               timeout=cfg["timeout_seconds"], max_containers=containers)(model_json=json.dumps(m))
 
 
 @app.local_entrypoint()
@@ -207,7 +235,7 @@ def main(models: str = "", smoke: bool = False):
 
     cfg, quizzes, chosen, pages = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(models), _pages()
     _check_engine(chosen)
-    _check_budget(sum(_usd_per_second(m["gpu"], cfg) for m in chosen) * cfg["timeout_seconds"], cfg)
+    _check_budget(sum(_usd_per_second(m, cfg) for m in chosen) * cfg["timeout_seconds"], cfg)
     requests = [
         {"page": name, "quiz": quiz, "variant": v, "mode": mode, "image": data}
         for name, (quiz, data) in pages.items()
@@ -219,18 +247,21 @@ def main(models: str = "", smoke: bool = False):
     out.mkdir(parents=True)
     print(f"{len(chosen)} models, {len(pages)} pages, {len(requests)} requests each -> {out}")
 
+    settings = _settings(requests, quizzes, cfg)
     calls = [(m, _grader(m, cfg).run.spawn(requests, quizzes, cfg)) for m in chosen]
     timing = []
     for m, call in calls:
         row = {"model": m["key"], "id": m["id"], "revision": m["revision"], "gpu": m["gpu"],
-               "requests": len(requests), "usd_per_second": _usd_per_second(m["gpu"], cfg)}
+               "requests": len(requests), "usd_per_second": _usd_per_second(m, cfg), "settings": settings}
         try:
             r = call.get()
             with open(out / f"{m['key']}.jsonl", "w", encoding="utf-8") as f:
                 for rec in r["records"]:
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            row.update({k: round(r[k], 2) for k in ("load_s", "prep_s", "infer_s")}, error=None)
-            print(f"done   {m['key']}: load {row['load_s']}s, inference {row['infer_s']}s")
+            row.update({f"{mode}_s": round(s, 2) for mode, s in r["mode_s"].items()},
+                       load_s=round(r["load_s"], 2), problem=r["problem"], error=None)
+            print(f"done   {m['key']}: load {row['load_s']}s, direct {row['direct_s']}s, read {row['read_s']}s"
+                  + (f"\n       {r['problem']}" if r["problem"] else ""))
         except Exception as e:  # one broken model must not lose the others
             row["error"] = f"{type(e).__name__}: {e}"[:500]
             print(f"FAILED {m['key']}: {row['error']}")
@@ -244,7 +275,7 @@ def volume(model: str, pages: int = 500, containers: int = 1, mode: str = "direc
     """Measure pages per second on slightly changed copies of our photos."""
     cfg, quizzes, m, found = _yaml("run.yaml"), _yaml("quizzes.yaml"), _pick(model)[0], list(_pages().items())
     _check_engine([m])
-    _check_budget(_usd_per_second(m["gpu"], cfg) * cfg["timeout_seconds"] * containers, cfg)
+    _check_budget(_usd_per_second(m, cfg) * cfg["timeout_seconds"] * containers, cfg)
     reqs = []
     for i in range(pages):
         name, (quiz, data) = found[i % len(found)]
@@ -255,13 +286,13 @@ def volume(model: str, pages: int = 500, containers: int = 1, mode: str = "direc
     t0 = time.time()
     parts = [c.get() for c in [grader.run.spawn(s, quizzes, cfg) for s in shards]]
     wall = time.time() - t0
-    busy = sum(p["load_s"] + p["prep_s"] + p["infer_s"] for p in parts)
-    work = sum(p["prep_s"] + p["infer_s"] for p in parts)
+    work = sum(sum(p["mode_s"].values()) for p in parts)
+    busy = work + sum(p["load_s"] for p in parts)
     res = {
         "model": m["key"], "gpu": m["gpu"], "mode": mode, "pages": pages, "containers": len(shards),
         "wall_s": round(wall, 1), "load_s_mean": round(sum(p["load_s"] for p in parts) / len(parts), 1),
         "pages_per_s_per_gpu": round(pages / work, 3), "container_s": round(busy, 1),
-        "usd_measured": round(busy * _usd_per_second(m["gpu"], cfg), 4),
+        "usd_measured": round(busy * _usd_per_second(m, cfg), 4),
         "cut_off_outputs": sum(r["finish"] == "length" for p in parts for r in p["records"]),
         "note": "Pages are changed copies of our own photos. Cost leaves out container start-up.",
     }

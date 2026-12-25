@@ -74,6 +74,7 @@ urdu:
       question: "قراردادِ لاہور کس سال منظور ہوئی؟"
       marks: 1
       key: "۱۹۴۰"
+      accept: ["۲۳ مارچ ۱۹۴۰"]
       scheme:
         - {marks: 1, for: "۱۹۴۰"}
     - q: 3

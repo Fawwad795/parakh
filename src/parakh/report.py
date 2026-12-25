@@ -1,4 +1,6 @@
-"""Turn a run folder into tables and charts:  python -m parakh.report results/runs/<run-id>"""
+"""Turn run folders into tables and charts:  python -m parakh.report results/runs/<run-id> [<another run>]
+
+Several folders make one table, saved in the first folder. Muse needs this, because it runs on its own."""
 
 import csv
 import json
@@ -21,22 +23,34 @@ def pct(x):
     return "n/a" if x is None else f"{100 * x:.1f}%"
 
 
-def main(run_dir):
-    run = Path(run_dir)
+def load_timing(runs):
+    """One row per model. Runs with other images, prompts or limits are not comparable, so stop."""
+    timing = [{**t, "dir": r} for r in runs for t in json.loads((r / "timing.json").read_text(encoding="utf-8"))]
+    if len({t["settings"] for t in timing}) > 1:
+        raise SystemExit("These runs used different images, prompts or limits. Do not compare them.")
+    done = [t["model"] for t in timing if not t["error"]]
+    twice = sorted({m for m in done if done.count(m) > 1})
+    if twice:
+        raise SystemExit(f"Finished in more than one run: {twice}. Name one run for each model.")
+    return timing
+
+
+def main(*run_dirs):
+    runs = [Path(r) for r in run_dirs]
+    run = runs[0]
     quizzes = yaml.safe_load((ROOT / "configs/quizzes.yaml").read_text(encoding="utf-8"))
     truth = load_truth(ROOT / "data/truth.csv")
-    timing = json.loads((run / "timing.json").read_text(encoding="utf-8"))
     rows, table = [], []
-    for t in timing:
+    for t in load_timing(runs):
         if t["error"]:
             table.append({"model": t["model"], "error": t["error"]})
             continue
-        recs = [json.loads(x) for x in (run / f"{t['model']}.jsonl").read_text(encoding="utf-8").splitlines()]
+        recs = [json.loads(x) for x in (t["dir"] / f"{t['model']}.jsonl").read_text(encoding="utf-8").splitlines()]
         mine = [r for rec in recs for r in item_rows(rec, quizzes[rec["quiz"]], truth)]
         rows += mine
         orig = [r for r in mine if r["variant"] == "original"]
-        s_page = (t["prep_s"] + t["infer_s"]) / t["requests"]
-        entry = {"model": t["model"], "error": None, "gpu": t["gpu"], "seconds_per_page": s_page,
+        s_page = t["direct_s"] / sum(rec["mode"] == "direct" for rec in recs)
+        entry = {"model": t["model"], "error": None, "problem": t["problem"], "gpu": t["gpu"], "seconds_per_page": s_page,
                  "usd_per_1000_pages": 1000 * s_page * t["usd_per_second"], **triage(orig)}
         for mode in ("direct", "read"):
             sel = [r for r in orig if r["mode"] == mode]
@@ -51,14 +65,14 @@ def main(run_dir):
                   key=rank_key)
     total = {name: sum(i.get("marks", 1) for i in q["items"]) for name, q in quizzes.items()}
     pages = sorted({r["page"] for r in rows})
-    lines = ["# Results", "", f"Run `{run.name}`. {len(pages)} pages by one writer, original photos only, unless a "
+    lines = ["# Results", "", f"Run {' and '.join(f'`{r.name}`' for r in runs)}. {len(pages)} pages by one writer, original photos only, unless a "
              "column says otherwise.", "",
              "**Mark error** is the gap to the human mark, added up over the questions of a page. Each page has "
              f"{max(total.values())} marks. Lower is better. A missing mark costs the question's full marks. "
              "The lowest mark error in direct mode wins, then the fewest wrong answers passed, then the lowest cost.", "",
              "| Model | Mark error, direct | Maths | Urdu | Mark error, read | Exact marks, direct "
              "| Marks too high / too low, direct | Wrong answers passed, direct | CER, Urdu (read) | Usable marks "
-             "| s per request | USD per 1,000 pages |",
+             "| s per page, direct | USD per 1,000 pages, direct |",
              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     num = lambda x: "n/a" if x is None else f"{x:.2f}"
     for e in good:
@@ -79,6 +93,9 @@ def main(run_dir):
     failed = [e for e in table if e["error"]]
     if failed:
         lines += ["", "## Did not run", ""] + [f"- {e['model']}: {e['error']}" for e in failed]
+    partly = [e for e in good if e["problem"]]
+    if partly:
+        lines += ["", "## Ran with a problem", ""] + [f"- {e['model']}: {e['problem']}" for e in partly]
     (run / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (run / "summary.json").write_text(json.dumps(table, indent=2), encoding="utf-8")
     if rows:
@@ -119,14 +136,14 @@ def charts(run, good):
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(10, 1.6 + 0.5 * len(names)))
-    grid = [[e[k]["mark_error"] or 0 for k in ("direct_math", "direct_urdu", "read_math", "read_urdu")]
+    grid = [[float("nan") if e[k]["mark_error"] is None else e[k]["mark_error"] for k in ("direct_math", "direct_urdu", "read_math", "read_urdu")]
             for e in good]
     ax.imshow(grid, cmap="Blues", vmin=0, vmax=10, aspect="auto")
     ax.set_xticks(range(4), ["Maths, direct", "Urdu, direct", "Maths, read", "Urdu, read"])
     ax.set_yticks(range(len(good)), [e["model"] for e in good])
     for i, line in enumerate(grid):
         for j, v in enumerate(line):
-            ax.text(j, i, f"{v:.1f}", ha="center", va="center", color="white" if v > 6 else "black")
+            ax.text(j, i, "n/a" if v != v else f"{v:.1f}", ha="center", va="center", color="white" if v > 6 else "black")
     fig.tight_layout()
     fig.savefig(run / "by_subject.png", dpi=200)
     plt.close(fig)
@@ -136,7 +153,7 @@ def charts(run, good):
     ax.bar_label(bars, fmt="$%.3f", padding=3, fontsize=9)
     ax.set_yticks(list(y), names)
     ax.margins(x=0.15)
-    ax.set_xlabel("GPU cost per 1,000 pages in the small benchmark batch (USD)")
+    ax.set_xlabel("GPU cost per 1,000 pages in direct mode, small benchmark batch (USD)")
     clean(ax)
     fig.tight_layout()
     fig.savefig(run / "cost.png", dpi=200)
@@ -144,4 +161,4 @@ def charts(run, good):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

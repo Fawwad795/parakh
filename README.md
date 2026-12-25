@@ -46,7 +46,7 @@ We also report:
 - **Exact marks:** questions where the model and the human agree fully.
 - **CER:** character error rate of the copied Urdu answers, capped at 1.
 - **Usable marks:** share of questions where the output could be read and the mark was possible.
-- **Speed and cost:** seconds and GPU dollars per page.
+- **Speed and cost:** seconds and GPU dollars per page in direct mode.
 
 For 10,000 pages on $c$ containers, with $L$ seconds to load, $r$ pages per second per GPU and $p$ dollars per second:
 
@@ -66,7 +66,7 @@ modal run modal_app.py::fetch                 # weights, no GPU
 modal run modal_app.py::main --models qwen3-vl-8b,gemma-4-e4b --smoke
 modal run modal_app.py::main
 PARAKH_ENGINE=muse-glimmer-1.5-30b modal run modal_app.py::main --models muse-glimmer-1.5-30b   # needs its own vLLM build
-python -m parakh.report results/runs/<run-id>
+python -m parakh.report results/runs/<run-id> results/runs/<muse-run-id>   # one table for all eight
 modal run modal_app.py::volume --model <best> --pages 500
 ```
 

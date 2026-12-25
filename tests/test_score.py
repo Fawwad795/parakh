@@ -65,6 +65,22 @@ def test_latex_and_mixed_numbers():
     assert is_correct("(x \u2212 7)(x + 2)", q[3]) and not is_correct("(x + 7)(x - 2)", q[3])
 
 
+@pytest.mark.parametrize("quiz, q, answer, right", [
+    ("math", 4, r"\text{Rs. }2040", 1), ("math", 4, "\text{Rs. }2040", 1), ("math", 4, "Rs 2040/-", 1),
+    ("math", 5, r"15 \text{ cm}", 1), ("math", 2, "x = +8", 1), ("math", 2, "x = -8", 0),
+    ("math", 3, r"\left(x-7\right)\left(x+2\right)", 1), ("math", 3, "(x-7)x+2", 0), ("math", 3, "x-7(x+2)", 0),
+    ("urdu", 2, "۱۹۴۰ء", 1), ("urdu", 2, "۲۳ مارچ ۱۹۴۰", 1), ("urdu", 2, "۱۹۴۷ء", 0),
+])
+def test_ways_of_typing_an_answer(quiz, q, answer, right):
+    assert is_correct(answer, REAL[quiz]["items"][q - 1]) == right
+
+
+def test_direct_prompt_shows_every_accepted_answer():
+    for quiz in REAL.values():
+        text = prompt("direct", quiz)
+        assert all(a in text for i in quiz["items"] for a in [i["key"], *i.get("accept", [])])
+
+
 def test_real_quizzes_and_marks():
     for name, quiz in REAL.items():
         assert sum(i["marks"] for i in quiz["items"]) == 10
