@@ -1,0 +1,84 @@
+﻿model,page,quiz,variant,mode,q,max,truth_answer,truth_mark,answer,mark,ok,error,edits,chars,valid
+gemma-4-e4b,math_1,math,original,direct,1,1,19/12,1,19/12,1,1,0,0,5,1
+gemma-4-e4b,math_1,math,original,direct,2,1,8,1,8.,1,1,0,0,1,1
+gemma-4-e4b,math_1,math,original,direct,3,1,(x + 7)(x - 2),0,(x+7)(x-2).,0,1,0,0,6,1
+gemma-4-e4b,math_1,math,original,direct,4,1,Rs. 2040,1,Rs. 2040.,1,1,0,0,7,1
+gemma-4-e4b,math_1,math,original,direct,5,1,21 cm,0,21 cm.,0,1,0,0,4,1
+gemma-4-e4b,math_1,math,original,direct,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,"a) Area of a rectangle = length x width.
+40 = w(w+3).
+[w^2 + 3w - 40 = 0.]
+b) w^2 + 3w - 40 = 0.
+w^2 + 8w - 5w - 40 = 0.
+w(w+8) - 5(w+5) = 0.
+(w+5)(w-8) = 0.
+w = 5 or w = -8 (not possible).
+w = 5m.
+c) Perimeter = 2(5) + 2(5+3) = 10 + 16 = 13m.",3,0,1,0,0,1
+gemma-4-e4b,math_1,math,original,read,1,1,19/12,1,19/12,1,1,0,0,5,1
+gemma-4-e4b,math_1,math,original,read,2,1,8,1,8.,1,1,0,0,1,1
+gemma-4-e4b,math_1,math,original,read,3,1,(x + 7)(x - 2),0,(x+7)(x-2).,0,1,0,0,6,1
+gemma-4-e4b,math_1,math,original,read,4,1,Rs. 2040,1,Rs. 2040.,1,1,0,0,7,1
+gemma-4-e4b,math_1,math,original,read,5,1,21 cm,0,21 cm.,0,1,0,0,4,1
+gemma-4-e4b,math_1,math,original,read,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,"(a) Area of a rectangle = length x width.
+40 = w(w+3).
+[w^2 + 3w - 40 = 0.]
+(b) w^2 + 3w - 40 = 0.
+w^2 + 8w - 5w - 40 = 0.
+w(w+8) - 5(w+5) = 0.
+(w+8)(w-5) = 0.
+w = 5 or w = -8 (not possible).
+w = 5m.
+(c) Perimeter = 2(5) + 2(5+3) = 10 + 16 = 13m.",3,0,1,0,0,1
+gemma-4-e4b,urdu_1,urdu,original,direct,1,1,قائد اعظم محمد علی جناح,1,قائد اعظم محمد علی جناح,1,1,0,0,19,1
+gemma-4-e4b,urdu_1,urdu,original,direct,2,1,۱۹۴۷,0,۱۹۳۰,0,1,0,2,4,1
+gemma-4-e4b,urdu_1,urdu,original,direct,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+gemma-4-e4b,urdu_1,urdu,original,direct,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+gemma-4-e4b,urdu_1,urdu,original,direct,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+gemma-4-e4b,urdu_1,urdu,original,direct,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"۱- مہاجرین کی آبادکاری + لاکھوں مہاجرین بھارت سے پاکستان آئے ان کے لئے گھر خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا ۔
+۲- اثاثوں کی تقسیم - جن میں سے",2,0,1,42,160,1
+gemma-4-e4b,urdu_1,urdu,original,read,1,1,قائد اعظم محمد علی جناح,1,قائد اعظم محمد علی جناح,1,1,0,0,19,1
+gemma-4-e4b,urdu_1,urdu,original,read,2,1,۱۹۴۷,0,۱۹۴۰,1,0,1,1,4,1
+gemma-4-e4b,urdu_1,urdu,original,read,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+gemma-4-e4b,urdu_1,urdu,original,read,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+gemma-4-e4b,urdu_1,urdu,original,read,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+gemma-4-e4b,urdu_1,urdu,original,read,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"۱- مہاجرین کی آمدکاری + لاکھوں مہاجرین بھارت سے پاکستان آئے ان کیلئے ٹھہر ٹھراکات و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا ۔
+۲- اناؤں کی تقسیم - جن میں سے",2,0,1,54,160,1
+inkling-2-mini,math_1,math,original,direct,1,1,19/12,1,19/12,1,1,0,0,5,1
+inkling-2-mini,math_1,math,original,direct,2,1,8,1,8,1,1,0,0,1,1
+inkling-2-mini,math_1,math,original,direct,3,1,(x + 7)(x - 2),0,(x+7)(x-2),0,1,0,0,6,1
+inkling-2-mini,math_1,math,original,direct,4,1,Rs. 2040,1,Rs. 2040,1,1,0,0,7,1
+inkling-2-mini,math_1,math,original,direct,5,1,21 cm,0,21 cm,0,1,0,0,4,1
+inkling-2-mini,math_1,math,original,direct,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,a) Area of a rectangle = length x width. 40 = w(w+3). w^2 + 3w - 40 = 0. b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w+8) - 5(w+5) = 0. (w-5)(w+8) = 0. w = +5 or w = -8 (not possible). w = 5m. c) Perimeter = 2(5) + 2(5+3) = 10 + 16 = 13m.,3,0,1,0,0,1
+inkling-2-mini,math_1,math,original,read,1,1,19/12,1,19/12,1,1,0,0,5,1
+inkling-2-mini,math_1,math,original,read,2,1,8,1,8,1,1,0,0,1,1
+inkling-2-mini,math_1,math,original,read,3,1,(x + 7)(x - 2),0,(x+7)(x-2),0,1,0,0,6,1
+inkling-2-mini,math_1,math,original,read,4,1,Rs. 2040,1,Rs. 2040,1,1,0,0,7,1
+inkling-2-mini,math_1,math,original,read,5,1,21 cm,0,21 cm,0,1,0,0,4,1
+inkling-2-mini,math_1,math,original,read,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,"a) Area of a rectangle = length x width.
+40 = w(w+3).
+w^2 + 3w - 40 = 0.
+
+b) w^2 + 3w - 40 = 0.
+w^2 + 8w - 5w - 40 = 0.
+w(w + 8) - 5(w + 5) = 0.
+(w-5)(w + 8) = 0.
+w = +5 or w = -8 (not possible).
+w = 5m.
+
+c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13m.",4,1,0,0,0,1
+inkling-2-mini,urdu_1,urdu,original,direct,1,1,قائد اعظم محمد علی جناح,1,قائداعظم محمد علی جناح,1,1,0,0,19,1
+inkling-2-mini,urdu_1,urdu,original,direct,2,1,۱۹۴۷,0,۱۹۳۲,0,1,0,2,4,1
+inkling-2-mini,urdu_1,urdu,original,direct,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+inkling-2-mini,urdu_1,urdu,original,direct,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+inkling-2-mini,urdu_1,urdu,original,direct,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+inkling-2-mini,urdu_1,urdu,original,direct,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"قیام پاکستان کے وقت ملک کے لئے مسائل درپیش تھے۔
+۱- مہاجرین کی آبادکاری: لاہور ہجرت کرتے ہوئے شہریوں نے پاکستان آئے۔ ان کے لئے کوڑا خزانہ اور علاج (ہیل) کا انتظام کرنا بہت مشکل تھا۔
+۲- اثاثوں کی تقسیم - جنسی سے",3,1,0,41,160,1
+inkling-2-mini,urdu_1,urdu,original,read,1,1,قائد اعظم محمد علی جناح,1,قاضی اعظم محمد علی جناح,1,1,0,2,19,1
+inkling-2-mini,urdu_1,urdu,original,read,2,1,۱۹۴۷,0,1940,1,0,1,1,4,1
+inkling-2-mini,urdu_1,urdu,original,read,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+inkling-2-mini,urdu_1,urdu,original,read,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+inkling-2-mini,urdu_1,urdu,original,read,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+inkling-2-mini,urdu_1,urdu,original,read,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"قیام پاکستان کے وقت ملک کے لئے مسائل درپیش تھے۔
+1- معاشی کمی، آبادی بڑھنے، لاہور ہجرت سے علاقوں آگے آنے کے خطرے، خوار و خراب اور علاج (ہری) کا استعمال کرنا نہیں سمجھا تھا۔
+2- اتھوپی کی تقسیم - جن میں سے",1,0,2,67,160,1

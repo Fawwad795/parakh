@@ -26,11 +26,11 @@ Sources were read on 25 December 2026. Scores on this page were published by oth
 | Licence allows commercial use | Licence on the model page | Apache-2.0 on all seven. Inkling-2-Mini also links an [acceptable use policy](https://thinkingmachines.ai/model-acceptable-use-policy/), to read before any real use in schools |
 | Takes images | Vision settings in `config.json` | All seven |
 | Engine support | [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) source code and the official recipes, not only the list of model names | All seven, with one condition below |
-| Fits one GPU | Weights against 92% of GPU memory | All seven. Tightest: Qwen3-VL-8B on the A10 and Qwen3.6-35B on the L40S |
+| Fits one GPU | Weights against GPU memory | All seven. Tightest: Qwen3-VL-8B on the A10 and Qwen3.6-35B on the L40S |
 | Reads our page and prompt | Each model's own image and text processor, on a laptop CPU, with our two photos and the final prompts | All seven. The prompt is 1,388 to 2,719 tokens. With the longest reply we allow, that is at most 4,767 against a limit of 8,192. Urdu text survives unchanged |
 | Fixed version | Commit in [models.yaml](../configs/models.yaml) | Newest commit on 25 December |
 
-Nothing has run on a GPU yet. The smoke run (issue 4) and the full run (issue 5) show whether each model really works.
+The smoke run (issue 4) and the full run (issue 5) show whether each model really works on a GPU. In the smoke run, Gemma-4-E4B and Inkling-2-Mini worked. Qwen3-VL-8B did not start on the A10, because our own 92% memory limit left it too little room. We removed that limit for every model.
 
 **Condition for Inkling-2-Mini.** It ignores the `enable_thinking` switch and needs `reasoning_effort: none` instead. It also writes a short header before each reply, which forced JSON would block. The harness now sets both for it in [models.yaml](../configs/models.yaml).
 

@@ -73,11 +73,10 @@ class Grader:
         m = json.loads(self.model_json)
         t0 = time.time()
         llm = LLM(model=m["id"], revision=m["revision"], tokenizer_revision=m["revision"],
-                  dtype="bfloat16", max_model_len=8192, gpu_memory_utilization=0.92,
+                  dtype="bfloat16", max_model_len=8192,  # no memory limit: vLLM sizes itself from what is free
                   max_num_seqs=32, limit_mm_per_prompt={"image": 1}, seed=2026,
                   trust_remote_code=bool(m.get("trust_remote_code")), **m.get("engine", {}))
         weights.commit()
-        load_s = time.time() - t0
 
         loaded: dict = {}
 
@@ -121,6 +120,12 @@ class Grader:
                              [limits(prompts.long_schema(i)) for _, i, _ in todo])
                 for (n, i, _), o in zip(todo, marked):
                     second.setdefault(n, {})[str(i["q"])] = o.outputs[0].text
+
+        # One throwaway request on a changed copy, so one-off GPU compilation counts as loading and not as grading.
+        first = {**requests[0], "jitter": -1}
+        ask([chat(first)], [limits(prompts.schema(first["mode"], quizzes[first["quiz"]]))])
+        loaded.clear()
+        load_s = time.time() - t0
 
         # Direct mode goes first and is timed alone, image work included, because its cost can break a tie.
         outs: dict = {}
