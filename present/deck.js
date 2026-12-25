@@ -21,7 +21,7 @@
       m.appendChild(t);
     });
     f.className = "foot";
-    [s.dataset.foot || body.dataset.foot || "", (k + 1) + " / " + N].forEach(function (x) {
+    [s.dataset.foot !== undefined ? s.dataset.foot : body.dataset.foot || "", (k + 1) + " / " + N].forEach(function (x) {
       var p = document.createElement("span"); p.textContent = x; f.appendChild(p);
     });
     if (s.dataset.link) {   /* a link after the footer words, opened in a new tab */
