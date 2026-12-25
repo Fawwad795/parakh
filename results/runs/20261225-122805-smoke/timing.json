@@ -1,0 +1,16 @@
+[
+  {
+    "model": "muse-glimmer-1.5-30b",
+    "id": "meta-models/Muse-Glimmer-1.5-30B",
+    "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+    "gpu": "A100-80GB",
+    "requests": 4,
+    "usd_per_second": 0.00085268,
+    "settings": "c9d58084b144",
+    "direct_s": 14.55,
+    "read_s": 13.76,
+    "load_s": 117.92,
+    "problem": null,
+    "error": null
+  }
+]
