@@ -1,0 +1,14 @@
+{
+  "source": "modal billing report --for today, read 25 December 2026 at about 12:42 PM Pakistan time",
+  "unit": "USD, everything included",
+  "runs": {
+    "20261225-121132-smoke": 0.299,
+    "20261225-122309-smoke": 1.1664,
+    "20261225-122805-smoke": 0.1518,
+    "20261225-123022-smoke": 0.1436,
+    "20261225-123509": 1.3149,
+    "20261225-123513": 0.1626,
+    "weights download": 0.2565
+  },
+  "total": 3.4948
+}
