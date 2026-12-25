@@ -1,7 +1,7 @@
-# parakh
+# Parakh <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/parakh-urdu-dark.svg"><img src="docs/img/parakh-urdu-light.svg" alt="پرکھ" height="46" align="right"></picture>
 
 **Parakh** (Urdu: to test, to assess) grades handwritten quizzes with open-source vision-language models, and measures which model does it best.
-Demo task for Elements.AI, due Friday 25 December 2026.
+Internship Task for Elements.AI, due Friday 25 December 2026.
 
 > Every number here comes from a run saved in `results/`.
 
