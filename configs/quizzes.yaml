@@ -1,29 +1,106 @@
-# SAMPLE ONLY, to show the format. Issue 2 replaces these questions and adds marks per question.
+# The two quizzes. quizzes/build.py prints them from this file, so the paper and the key cannot differ.
+# marks: the maximum for the question. scheme: what earns each mark, and the points add up to marks.
+# print: the same question with HTML for the paper, only where plain text would look wrong.
+# Short questions are right or wrong, 1 or 0. Only the long question has part marks.
 math:
-  title: Maths quiz
+  title: Mathematics Quiz
+  code: MATH-100    # made up
   language: English
   items:
-    - {q: 1,  question: "347 + 286", key: "633"}
-    - {q: 2,  question: "502 - 178", key: "324"}
-    - {q: 3,  question: "24 x 15", key: "360"}
-    - {q: 4,  question: "144 / 12", key: "12"}
-    - {q: 5,  question: "3/4 + 1/8", key: "7/8", accept: ["0.875"]}
-    - {q: 6,  question: "25% of 240", key: "60"}
-    - {q: 7,  question: "Area of a rectangle, 9 cm by 7 cm", key: "63 cm^2", accept: ["63", "63 cm2", "63 sq cm", "63 square cm"]}
-    - {q: 8,  question: "Solve 3x + 5 = 20", key: "x = 5", accept: ["5"]}
-    - {q: 9,  question: "2.5 x 4", key: "10", accept: ["10.0"]}
-    - {q: 10, question: "6 pens cost Rs 150. What do 10 pens cost?", key: "Rs 250", accept: ["250", "250 Rs", "Rs. 250"]}
+    - q: 1
+      question: "Work out 3/4 + 5/6. Give your answer as a fraction in its simplest form."
+      print: "Work out {3/4} + {5/6}. Give your answer as a fraction in its simplest form."
+      marks: 1
+      key: "19/12"
+      accept: ["1 7/12"]
+      scheme:
+        - {marks: 1, for: "19/12 or 1 7/12"}
+    - q: 2
+      question: "Solve 5x - 7 = 3x + 9."
+      print: "Solve 5<i>x</i> &minus; 7 = 3<i>x</i> + 9."
+      marks: 1
+      key: "x = 8"
+      accept: ["8"]
+      scheme:
+        - {marks: 1, for: "x = 8"}
+    - q: 3
+      question: "Factorise x^2 - 5x - 14."
+      print: "Factorise <i>x</i><sup>2</sup> &minus; 5<i>x</i> &minus; 14."
+      marks: 1
+      key: "(x - 7)(x + 2)"
+      accept: ["(x + 2)(x - 7)"]
+      scheme:
+        - {marks: 1, for: "(x - 7)(x + 2), in either order"}
+    - q: 4
+      question: "A shirt costs Rs 2400. In a sale its price is reduced by 15%. Find the sale price."
+      marks: 1
+      key: "Rs 2040"
+      accept: ["2040", "Rs. 2040", "2040 Rs"]
+      scheme:
+        - {marks: 1, for: "Rs 2040"}
+    - q: 5
+      question: "The two shorter sides of a right-angled triangle are 9 cm and 12 cm. Find the length of the hypotenuse."
+      marks: 1
+      key: "15 cm"
+      accept: ["15"]
+      scheme:
+        - {marks: 1, for: "15 cm (the unit is not needed)"}
+    - q: 6
+      long: true
+      question: "A rectangular garden is w metres wide. Its length is 3 m more than its width, and its area is 40 m^2. (a) Form an equation in w and show that w^2 + 3w - 40 = 0. (b) Solve the equation to find the width. (c) Find the perimeter of the garden."
+      print: "A rectangular garden is <i>w</i> metres wide. Its length is 3 m more than its width, and its area is 40 m<sup>2</sup>.<br><b>(a)</b> Form an equation in <i>w</i> and show that <i>w</i><sup>2</sup> + 3<i>w</i> &minus; 40 = 0. <span class='pt'>[1]</span><br><b>(b)</b> Solve the equation to find the width of the garden. <span class='pt'>[2]</span><br><b>(c)</b> Find the perimeter of the garden. <span class='pt'>[2]</span>"
+      marks: 5
+      key: "Width 5 m, perimeter 26 m"
+      scheme:
+        - {marks: 1, for: "(a) Writes w(w + 3) = 40 and expands it to the given equation"}
+        - {marks: 1, for: "(b) Factorises as (w + 8)(w - 5) = 0, or uses the formula correctly"}
+        - {marks: 1, for: "(b) Width is 5 m, with -8 rejected or left out"}
+        - {marks: 1, for: "(c) Length is 8 m"}
+        - {marks: 1, for: "(c) Perimeter is 26 m"}
 urdu:
-  title: Pakistan Studies quiz (Urdu)
+  title: Pakistan Studies Quiz (Urdu)
+  code: PKS-100    # made up
+  print_title: "مطالعہ پاکستان کوئز"
   language: Urdu
   items:
-    - {q: 1,  question: "پاکستان کس تاریخ کو وجود میں آیا؟", key: "۱۴ اگست ۱۹۴۷"}
-    - {q: 2,  question: "پاکستان کا دارالحکومت کون سا ہے؟", key: "اسلام آباد"}
-    - {q: 3,  question: "قراردادِ لاہور کس سال منظور ہوئی؟", key: "۱۹۴۰"}
-    - {q: 4,  question: "پاکستان کے پہلے گورنر جنرل کون تھے؟", key: "قائداعظم محمد علی جناح", accept: ["قائداعظم", "محمد علی جناح"]}
-    - {q: 5,  question: "پاکستان کے پہلے وزیراعظم کون تھے؟", key: "لیاقت علی خان"}
-    - {q: 6,  question: "پاکستان کا قومی کھیل کون سا ہے؟", key: "ہاکی"}
-    - {q: 7,  question: "پاکستان کی بلند ترین چوٹی کون سی ہے؟", key: "کے ٹو", accept: ["K2"]}
-    - {q: 8,  question: "پاکستان کا قومی ترانہ کس نے لکھا؟", key: "حفیظ جالندھری"}
-    - {q: 9,  question: "پاکستان کا پہلا آئین کس سال نافذ ہوا؟", key: "۱۹۵۶"}
-    - {q: 10, question: "رقبے کے لحاظ سے پاکستان کا سب سے بڑا صوبہ کون سا ہے؟", key: "بلوچستان"}
+    - q: 1
+      question: "پاکستان کے پہلے گورنر جنرل کون تھے؟"
+      marks: 1
+      key: "قائداعظم محمد علی جناح"
+      accept: ["قائداعظم", "محمد علی جناح"]
+      scheme:
+        - {marks: 1, for: "قائداعظم محمد علی جناح or قائداعظم or محمد علی جناح"}
+    - q: 2
+      question: "قراردادِ لاہور کس سال منظور ہوئی؟"
+      marks: 1
+      key: "۱۹۴۰"
+      scheme:
+        - {marks: 1, for: "۱۹۴۰"}
+    - q: 3
+      question: "تربیلا ڈیم کس دریا پر بنایا گیا ہے؟"
+      marks: 1
+      key: "دریائے سندھ"
+      accept: ["سندھ"]
+      scheme:
+        - {marks: 1, for: "دریائے سندھ or سندھ"}
+    - q: 4
+      question: "سندھ طاس معاہدہ پاکستان اور کس ملک کے درمیان ہوا؟"
+      marks: 1
+      key: "بھارت"
+      accept: ["انڈیا", "ہندوستان"]
+      scheme:
+        - {marks: 1, for: "بھارت or انڈیا or ہندوستان"}
+    - q: 5
+      question: "رقبے کے لحاظ سے پاکستان کا سب سے بڑا صوبہ کون سا ہے؟"
+      marks: 1
+      key: "بلوچستان"
+      scheme:
+        - {marks: 1, for: "بلوچستان"}
+    - q: 6
+      long: true
+      question: "قیامِ پاکستان کے وقت ملک کو درپیش کوئی سے تین مسائل لکھیں اور ان میں سے کسی دو کی مختصر وضاحت کریں۔"
+      marks: 5
+      key: "کوئی سے تین: مہاجرین کی آبادکاری، اثاثوں کی تقسیم، نہری پانی کا تنازع، ریاستوں کا الحاق اور مسئلہ کشمیر، انتظامی مشکلات"
+      scheme:
+        - {marks: 3, for: "1 for each real problem, up to three"}
+        - {marks: 2, for: "1 for each correct explanation of a listed problem, up to two"}
