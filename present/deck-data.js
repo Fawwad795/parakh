@@ -119,6 +119,7 @@ window.DECK = {
    "key": "gemma-4-31b",
    "name": "Gemma 4 31B",
    "maker": "Google",
+   "released": "31 March 2026",
    "size_gb": 62.5,
    "gpu": "A100-80GB",
    "error_per_page": 0.0,
