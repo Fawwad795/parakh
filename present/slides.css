@@ -1,6 +1,10 @@
 .cover .marks{display:none}
 .cover h1{font-size:62px;line-height:1.1;top:152px;right:500px;letter-spacing:-.9px;text-wrap:wrap}
 .who{left:0;top:242px;font-size:24px;line-height:1.45;color:#73767e}.who b{color:#5a5d65}
+.cta{left:0;top:384px;z-index:2;display:flex;align-items:center;gap:12px;padding:13px 22px 13px 18px;border-radius:999px;background:var(--title);color:#fff;font:600 21px/26px var(--title-font);text-decoration:none;box-shadow:0 2px 4px #17181c26,0 10px 22px -6px #17181c59;transition:background .2s}
+.cta:hover,.cta:focus-visible{background:var(--teal)}.cta:focus-visible{outline:3px solid #0f4f4f66;outline-offset:3px}
+.cta svg{width:24px;height:24px;fill:currentColor}.cta .go{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.cta:hover .go{transform:translateX(4px)}
+#stage .on .cta{animation:float 3.6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
 .mine{left:690px;width:366px;top:462px;text-align:right;font-size:18px;font-style:italic;color:#6a6c74}
 .backdrop,.backdrop>*{position:absolute;inset:0}.backdrop{overflow:hidden}.backdrop canvas{width:100%;height:100%;visibility:hidden}
 .dots{width:100%;height:100%}.dots path{fill:none;stroke:#17181c;stroke-opacity:.2;stroke-width:2.5;stroke-linecap:round}

@@ -1,4 +1,5 @@
-/* The cover: a page slides in, a line of light reads down it, and a red pen marks it. Then the second page does the same.
+/* The cover: a page slides in, a line of light reads down it, and a red pen marks it. Then the second page does the same,
+   the first one comes back clean, and it all starts again.
    Every mark comes from deck-data.js and is the human's own. The whole film is one function of time, so seek(t) shows any moment. */
 window.setUpCover = function (slide) {
   "use strict";
@@ -88,16 +89,19 @@ window.setUpCover = function (slide) {
       if (m === 0) draw("cross", s[0], s[1], s[2], when); else if (m === D.max[q] && m === 1) draw("tick", s[0], s[1], s[2], when); else digits(m, s[0], s[1], s[2], when);
     });
     digits(marks.reduce(function (a, b) { return a + b; }, 0), P.total[0], P.total[1], P.total[2], begin + reading + .45);
-    return { el: el, light: el.querySelector(".light"), strokes: strokes, begin: begin, reading: reading, done: pen };
+    return { el: el, svg: svg, light: el.querySelector(".light"), strokes: strokes, begin: begin, reading: reading, done: pen };
   }
-  var one = build("math", 1.4, 4.2, 41), swap = one.done + .75, two = build("urdu", swap + 1.5, 4.2, 97);
+  var READ = 2.2;   /* seconds the light takes to read one page */
+  var one = build("math", 1.4, READ, 41), swap = one.done + .6, two = build("urdu", swap + 1.3, READ, 97);
   END = two.done + .3;
+  var AGAIN = 1.3, HOLD = 1.6, BACK = 1.2, LOOP = END + HOLD + BACK;   /* both pages marked, a pause, then back to a clean first page */
 
   function seek(t) {
-    var a = out(t / 1.3), b = inOut((t - swap) / 1.35);
+    var a = out(t / 1.3), c = inOut((t - END - HOLD) / BACK), b = inOut((t - swap) / 1.35) * (1 - c);
     one.el.style.opacity = clamp(t / .5);
     one.el.style.transform = "translate3d(" + (70 * (1 - a) - 48 * b).toFixed(2) + "px," + (8 * b).toFixed(2) + "px,0) rotate(" + (1.2 * (1 - a) - 1.6 * b).toFixed(3) + "deg)";
-    two.el.style.opacity = clamp((t - swap) / .35);
+    two.el.style.opacity = clamp((t - swap) / .35) * clamp((1 - c) * 5);
+    one.svg.style.opacity = 1 - c;   /* the red marks fade while the page comes back */
     two.el.style.transform = "translate3d(" + (560 * (1 - b)).toFixed(2) + "px,0,0) rotate(" + (2.4 * (1 - b)).toFixed(3) + "deg)";
     [one, two].forEach(function (s) {
       var p = (t - s.begin) / s.reading;
@@ -110,17 +114,17 @@ window.setUpCover = function (slide) {
     });
   }
   slide.querySelector(".body").appendChild(stage);
-  seek(1e6);   /* the pane picture and the PDF show the finished pages */
+  seek(END);   /* the pane picture and the PDF show the finished pages */
 
   var t = 0, before = 0, frame = 0, still = window.matchMedia("(prefers-reduced-motion:reduce)");
-  function tick(now) { t += Math.min(50, now - before) / 1000; before = now; seek(t); frame = t < END ? requestAnimationFrame(tick) : 0; }
+  function tick(now) { t += Math.min(50, now - before) / 1000; before = now; if (t >= LOOP) t = AGAIN + t - LOOP; seek(t); frame = requestAnimationFrame(tick); }
   function stop() { cancelAnimationFrame(frame); frame = 0; }
   slide.addEventListener("enter", function () {
-    stop(); if (still.matches) return seek(1e6);
+    stop(); if (still.matches) return seek(END);
     t = 0; seek(0);
     var pics = Array.prototype.map.call(stage.querySelectorAll("img"), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; });
     Promise.all(pics).then(function () { if (slide.classList.contains("on") && !frame) { before = performance.now(); frame = requestAnimationFrame(tick); } });
   });
-  slide.addEventListener("leave", function () { stop(); seek(1e6); });
-  slide.film = { seek: function (s) { stop(); seek(s); }, end: END };
+  slide.addEventListener("leave", function () { stop(); seek(END); });
+  slide.film = { seek: function (s) { stop(); seek(s); }, end: END, loop: LOOP };
 };
