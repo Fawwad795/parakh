@@ -58,10 +58,10 @@ window.fillDeck = function (slides) {
     return "<tr" + (at ? ' data-step="' + at + '"' : "") + ' style="' + (style || "") + '"><td>' + label + "</td>" + cells.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "<td><b>" + total + "</b></td></tr>";
   };
   F.errortable = '<table class="book num"><tr><th></th>' + D.max.map(function (m, i) { return "<th>Q" + (i + 1) + "</th>"; }).join("") + "<th>Total</th></tr>" +
-    row("Marks available", D.max, sum(D.max)) +
+    row("Full marks for everyone (<i>m&#770;</i>)", D.max, sum(D.max)) +
     P.map(function (p, k) {
       var gaps = D.max.map(function (m, i) { return m - D.human[p].marks[i]; });
-      return row(NAME[p] + ", my marks (<i>m</i>)", D.human[p].marks, sum(D.human[p].marks), 2, "background:var(--human)") + row(NAME[p] + ", gap to full marks", gaps, blind[k], 3);
+      return row(NAME[p] + ", my marks (<i>m</i>)", D.human[p].marks, sum(D.human[p].marks), 2, "background:var(--human)") + row(NAME[p] + ", gap |<i>m&#770;</i> − <i>m</i>|", gaps, blind[k], 3);
     }).join("") + "</table>";
   F.blind = "Giving everyone full marks already scores " + num(blind[0]) + " on maths and " + num(blind[1]) + " on Urdu. A useful model has to do better than that.";
 
