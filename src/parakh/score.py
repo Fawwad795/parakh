@@ -6,26 +6,37 @@ import unicodedata
 
 from rapidfuzz.distance import Levenshtein
 
+from parakh.prompts import marks
+
 DIGITS = {ord(c): str(i % 10) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩")}
 LETTERS = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ە": "ہ", "ه": "ہ", "ۃ": "ہ", "ة": "ہ", "أ": "ا", "إ": "ا"})
 
 
-def norm(text: str) -> str:
-    """Same text, different typing: digits, Arabic letter forms, diacritics, spaces, punctuation."""
-    t = unicodedata.normalize("NFKC", str(text)).translate(DIGITS).translate(LETTERS).lower()
+def norm(text: str, brackets: bool = False) -> str:
+    """Same text, different typing: digits, Arabic letter forms, diacritics, spaces, punctuation.
+    Brackets change the meaning of a sum, so the marking rule keeps them."""
+    t = str(text)
+    for read, latex in (("\x0crac", "\\frac"), ("\x09ext", "\\text"), ("\x09imes", "\\times"), ("\x0dight", "\\right")):
+        t = t.replace(read, latex)  # LaTeX that JSON read as control characters
+    t = re.sub(r"\\(text|mathrm|left|right)(?![a-z])", "", t.replace("\\times", "x"))
+    t = unicodedata.normalize("NFKC", t).translate(DIGITS).translate(LETTERS).lower()
     t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn" or c in "\u0653\u0654")
-    t = unicodedata.normalize("NFC", t).replace("\u00d7", "x").replace("\u2044", "/")
+    t = unicodedata.normalize("NFC", t).replace("\u00d7", "x").replace("\u2044", "/").replace("\u2212", "-")
+    t = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r" \1/\2", t)  # LaTeX fractions
+    t = re.sub(r"(?<=\d)\s+(?=\d+/\d)", "_", t.strip())  # 1 7/12 is not 17/12
     t = re.sub(r"[\u200b-\u200f\u0640$\\{}]", "", t)
-    return re.sub(r"[^\w./=^%-]+", "", t).strip(".")
+    t = re.sub(r"[^\w./=^%+()-]+" if brackets else r"[^\w./=^%+-]+", "", t).strip(".")
+    t = re.sub(r"(^|=)\+", r"\1", t)  # x = +8 is x = 8
+    return re.sub(r"(?<=\d)(ء|/-$)", "", t)  # the Urdu year sign, and Rs 2040/-
 
 
 def is_correct(answer: str, item: dict) -> int:
     """Our rule for `read` mode. Numbers must match exactly, words may be one letter in five off."""
-    a = norm(answer)
+    a = norm(answer, brackets=True)
     if not a:
         return 0
     for key in [item["key"], *item.get("accept", [])]:
-        k = norm(key)
+        k = norm(key, brackets=True)
         if a == k:
             return 1
         if not re.search(r"\d", k) and not re.search(r"\d", a):
@@ -41,39 +52,55 @@ def cer(answer: str, truth: str) -> float:
     return min(1.0, Levenshtein.distance(a, t) / len(t))
 
 
-def parse(raw: str, n: int) -> dict[int, dict] | None:
-    """Model text to {question: row}. None when it is not usable, and that counts as every item failed."""
+def _json(raw: str) -> dict | None:
     m = re.search(r"\{.*\}", raw or "", re.S)
-    if not m:
-        return None
     try:
-        rows = json.loads(m.group(0))["items"]
-        out = {int(r["q"]): r for r in rows}
-    except (ValueError, KeyError, TypeError):
+        out = json.loads(m.group(0), strict=False) if m else None
+    except ValueError:
         return None
-    return out if any(q in out for q in range(1, n + 1)) else None
+    return out if isinstance(out, dict) else None
+
+
+def parse(raw: str, quiz: dict) -> dict[int, dict] | None:
+    """Model text to {question: answer}. None when it is not usable, and that counts as every question failed."""
+    data = _json(raw) or {}
+    out = {i["q"]: data[f"q{i['q']}"] for i in quiz["items"] if isinstance(data.get(f"q{i['q']}"), dict)}
+    return out or None
+
+
+def valid_mark(value, item: dict) -> int | None:
+    """A whole mark from 0 to the maximum. Anything else is a failure."""
+    return value if type(value) is int and 0 <= value <= marks(item) else None
 
 
 def item_rows(record: dict, quiz: dict, truth: dict) -> list[dict]:
-    """One row per question for one raw output."""
-    parsed = parse(record["raw"], len(quiz["items"]))
+    """One row per question for one raw output. A missing mark costs the question's full marks."""
+    parsed = parse(record["raw"], quiz) or {}
     rows = []
     for item in quiz["items"]:
         t = truth[(record["page"], item["q"])]
-        got = (parsed or {}).get(item["q"])
+        got = parsed.get(item["q"])
         answer = str(got.get("student_answer", "")) if got else ""
         if got is None:
             mark = None
-        elif record["mode"] == "read":
-            mark = is_correct(answer, item)
+        elif record["mode"] == "direct":
+            mark = valid_mark(got.get("mark"), item)
+        elif item.get("long"):
+            second = _json(record.get("long_raw", {}).get(str(item["q"]), "")) or {}
+            mark = valid_mark(second.get("mark"), item)
         else:
-            mark = 1 if str(got.get("mark")) == "1" else 0
+            mark = is_correct(answer, item) * marks(item)
+        # Working in maths can be written in many right ways, so it has no fair error rate.
+        copied = not (item.get("long") and record["quiz"] == "math")
+        a, b = norm(answer), norm(t["answer"])
         rows.append({
             "model": record["model"], "page": record["page"], "quiz": record["quiz"],
-            "variant": record["variant"], "mode": record["mode"], "q": item["q"],
+            "variant": record["variant"], "mode": record["mode"], "q": item["q"], "max": marks(item),
             "truth_answer": t["answer"], "truth_mark": t["mark"],
             "answer": answer, "mark": mark, "ok": int(mark == t["mark"]),
-            "cer": cer(answer, t["answer"]) if got else 1.0, "valid": int(got is not None),
+            "error": marks(item) if mark is None else abs(mark - t["mark"]),
+            "edits": min(Levenshtein.distance(a, b), len(b)) if copied else 0, "chars": len(b) if copied else 0,
+            "valid": int(mark is not None),
         })
     return rows
 
@@ -84,23 +111,33 @@ def mean(xs):
 
 
 def summarise(rows: list[dict]) -> dict:
-    wrong = [r for r in rows if r["truth_mark"] == 0]
-    right = [r for r in rows if r["truth_mark"] == 1]
+    """mark_error decides the winner: the gap to the human mark, added up over the questions of a page."""
+    lost = [r for r in rows if r["truth_mark"] < r["max"]]
+    given = [r for r in rows if r["mark"] is not None]
     pages: dict = {}
     for r in rows:
-        p = pages.setdefault((r["page"], r["variant"], r["mode"]), [0, 0])
-        p[0] += r["mark"] or 0
-        p[1] += r["truth_mark"]
+        p = pages.setdefault((r["page"], r["variant"], r["mode"]), {"error": 0, "total": 0})
+        p["error"] += r["error"]
+        p["total"] += (r["mark"] or 0) - r["truth_mark"]
+    chars = sum(r["chars"] for r in rows)
     return {
         "items": len(rows),
+        "mark_error": mean(p["error"] for p in pages.values()),
+        "total_mark_error": mean(abs(p["total"]) for p in pages.values()),
         "correct_marks": sum(r["ok"] for r in rows),
         "mark_accuracy": mean(r["ok"] for r in rows),
-        "wrong_answers_passed": mean(r["mark"] == 1 for r in wrong),
-        "right_answers_failed": mean(r["mark"] != 1 for r in right),
-        "total_mark_error": mean(abs(a - b) for a, b in pages.values()),
-        "cer": mean(r["cer"] for r in rows),
+        "marks_too_high": sum(max(0, r["mark"] - r["truth_mark"]) for r in given),
+        "marks_too_low": sum(max(0, r["truth_mark"] - r["mark"]) for r in given),
+        "wrong_answers_passed": mean(r["mark"] is not None and r["mark"] > r["truth_mark"] for r in lost),
+        "cer": sum(r["edits"] for r in rows) / chars if chars else None,
         "valid": mean(r["valid"] for r in rows),
     }
+
+
+def rank_key(entry: dict) -> tuple:
+    """Lowest mark error in direct mode, then fewest wrong answers passed, then cheapest in direct mode."""
+    d = entry["direct"]
+    return d["mark_error"], d["wrong_answers_passed"] or 0, entry["usd_per_1000_pages"]
 
 
 def triage(rows: list[dict]) -> dict:
