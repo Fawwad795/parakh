@@ -100,13 +100,14 @@
   }
   function start() {
     present = true; over = false; step = 1; body.classList.add("present"); document.activeElement.blur(); show(); fit();
-    var r = document.documentElement.requestFullscreen;
+    var r = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;   /* the second is for older Safari */
     if (r) { var p = r.call(document.documentElement); if (p && p.catch) p.catch(function () { /* still fills the window */ }); }
   }
   function stop() {
     if (!present) return;
     present = false; over = false; body.classList.remove("present", "over", "mouse");
     if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
     show(); fit();
   }
 
@@ -132,7 +133,9 @@
     if (a) { left = Date.now(); a.blur(); } else if (present) next();
   });
   $("#end").addEventListener("click", stop);
-  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && Date.now() - left > 2000) stop(); fit(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (n) {
+    document.addEventListener(n, function () { if (!document.fullscreenElement && !document.webkitFullscreenElement && Date.now() - left > 2000) stop(); fit(); });
+  });
   var idle; addEventListener("mousemove", function () {
     if (!present) return; body.classList.add("mouse"); clearTimeout(idle); idle = setTimeout(function () { body.classList.remove("mouse"); }, 1500);
   });

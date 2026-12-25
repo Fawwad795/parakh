@@ -9,6 +9,8 @@
   --input:#dce8f5; --model:#e6e0f3; --output:#ddeedd; --human:#fbe5d6; --edge:#4a4d55; --wrong:#b3382f;
 }
 *{box-sizing:border-box}
+/* the same look everywhere: no forced dark mode, no text resizing on phones, and colours kept in print */
+html{color-scheme:only light;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;height:100%;overflow:hidden;background:#e7e7e9;color:var(--ink);font-family:var(--ui-font)}
 
 /* ---------- editing view ---------- */
@@ -75,7 +77,8 @@ body:not(.present) #stage .slide.on{animation:none}
 
 /* ---------- PDF: open index.html?print ---------- */
 @page{size:1280px 720px;margin:0}
-body.print,html:has(body.print){overflow:visible;height:auto;background:#fff}
+body.print{overflow:visible;height:auto;background:#fff}
+html:has(body.print){overflow:visible;height:auto;background:#fff}   /* on its own line, so a browser without :has keeps the rule above */
 .print #app{display:block;height:auto}.print #pane,.print #bar{display:none}
 .print #desk{display:block;padding:0;overflow:visible}
 .print #holder{box-shadow:none;width:auto!important;height:auto!important}
