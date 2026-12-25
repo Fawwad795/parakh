@@ -95,7 +95,7 @@ window.fillDeck = function (slides) {
   }).join("");
 
   /* maths against Urdu */
-  var lim2 = both.length ? Math.ceil(Math.max.apply(null, both.map(function (m) { return Math.max(m.error_math, m.error_urdu); })) + .5) : sum(D.max), sx = 540 / lim2, r2 = Math.min(46, (H - top - 34) / rows);
+  var lim2 = both.length ? Math.ceil(Math.max.apply(null, both.map(function (m) { return Math.max(m.error_math, m.error_urdu); })) + .5) : sum(D.max), sx = 540 / lim2, r2 = Math.min(46, (H - top - 64) / rows);
   var dot = function (x, y, kind) { return '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="' + (kind === "urdu" ? "#0f4f4f" : "#fff") + '" stroke="#0f4f4f" stroke-width="2.5"/>'; };
   lim = lim2; x0 = 262;
   F.subjects = svg(H, dot(x0 + 8, 16, "math") + '<text x="' + (x0 + 26) + '" y="23">Maths</text>' + dot(x0 + 128, 16, "urdu") + '<text x="' + (x0 + 146) + '" y="23">Urdu</text><text x="966" y="23" text-anchor="middle">Marked too high</text>' + order.map(function (m, i) {
@@ -105,7 +105,8 @@ window.fillDeck = function (slides) {
         '<text x="' + (x0 + 24) + '" y="' + (c + 7) + '" font-style="italic" fill="#5c5e65">' + state(m) + "</text>") +
       '<text x="966" y="' + (c + 7) + '" text-anchor="middle"' + (none(m.wrong_passed) ? ' font-style="italic" fill="#5c5e65">' + (state(m) === "result pending" ? "pending" : state(m)) : ' data-step="2">' + passed(m.wrong_passed)) + "</text>" +
       '<path d="M' + x0 + " " + (top + i * r2 + r2) + 'H1070" stroke="#dcdde0"/>';
-  }).join("") + '<path d="M' + x0 + " " + top + "V" + (top + rows * r2) + "H" + (x0 + 550) + '" fill="none" stroke="#26272b" stroke-width="1.5"/>' + axis(top + rows * r2, lim2 > 5 ? 2 : 1, function (v) { return x0 + v * sx; }));
+  }).join("") + '<path d="M' + x0 + " " + top + "V" + (top + rows * r2) + "H" + (x0 + 550) + '" fill="none" stroke="#26272b" stroke-width="1.5"/>' + axis(top + rows * r2, lim2 > 5 ? 2 : 1, function (v) { return x0 + v * sx; }) +
+    '<text x="' + (x0 + lim2 * sx / 2) + '" y="' + (top + rows * r2 + 54) + '" text-anchor="middle" font-weight="600">Mark error per page</text><text transform="translate(17 ' + (top + rows * r2 / 2) + ') rotate(-90)" text-anchor="middle" font-weight="600">Model</text>');
 
   /* our own run: a wrong answer that models copied out as the right one. One dot for each photo of the page. */
   var fix = D.repair, fixed = fix ? fix.models.filter(function (m) { return m.years.indexOf(fix.key) >= 0; }).length : 0;
