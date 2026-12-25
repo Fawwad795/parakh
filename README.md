@@ -3,7 +3,7 @@
 **Parakh** (Urdu: to test, to assess) grades handwritten quizzes with open-source vision-language models, and measures which model does it best.
 Demo task for Elements.AI, due Friday 25 December 2026.
 
-> Status: no results yet. Every number here will come from a run saved in `results/`.
+> Every number here comes from a run saved in `results/`.
 
 ## The task
 
@@ -12,6 +12,23 @@ Demo task for Elements.AI, due Friday 25 December 2026.
 3. Grade them with an open-source VLM.
 4. Benchmark several open-source VLMs to find the best one.
 5. Work out how to grade 10,000 of them efficiently.
+
+## Results
+
+Eight models graded the same two pages, one maths and one Urdu, on 25 December 2026. **Gemma-4-31B had the lowest mark error:** it gave the human mark on all 12 questions.
+
+| Model | Mark error per page | Maths | Urdu | Wrong answers passed | GPU cost per 1,000 pages (USD) |
+| --- | --- | --- | --- | --- | --- |
+| Gemma-4-31B | 0.0 | 0 | 0 | 0 of 6 | 3.74 |
+| Muse-Glimmer-1.5-30B | 0.5 | 1 | 0 | 0 of 6 | 2.90 |
+| Qwen3.8-27B (FP8) | 0.5 | 0 | 1 | 1 of 6 | 2.74 |
+| Inkling-2-Mini | 1.0 | 1 | 1 | 0 of 6 | 1.20 |
+| Qwen3.5-9B | 1.0 | 1 | 1 | 1 of 6 | 1.95 |
+| Gemma-4-E4B | 1.5 | 2 | 1 | 0 of 6 | 1.04 |
+| Qwen3.6-35B-A3B (FP8) | 1.5 | 1 | 2 | 1 of 6 | 0.89 |
+| Qwen3-VL-8B | 3.0 | 3 | 3 | 3 of 6 | 4.98 |
+
+Mark error is out of 10, and lower is better. Costs come from a very small batch. The full table, with read mode and photo quality, is in [summary.md](results/runs/20261225-123509/summary.md). [Examples from the benchmark](docs/benchmark-examples.md) shows what the best two models got right and wrong.
 
 ## How it works
 
@@ -78,6 +95,7 @@ Every run prints its worst-case cost first, and stops if that is above the cap i
 | --- | --- |
 | `configs/` | quizzes and keys, models, prices and limits |
 | `docs/model-choice.md` | the models we chose and why |
+| `docs/benchmark-examples.md` | what the best two models got right and wrong |
 | `docs/model-candidates.md` | leads for picking the models (issue 1) |
 | `data/` | page photos and the human marks |
 | `modal_app.py` | GPU runs on Modal with vLLM |
@@ -86,7 +104,7 @@ Every run prints its worst-case cost first, and stops if that is above the cap i
 
 ## Limits
 
-- The sample is a handful of pages by one writer. It ranks models for this demo and does not prove how they do in real classrooms.
+- The sample is two pages by one writer, and marks shifted a little between runs. It ranks models for this demo and does not prove how they do in real classrooms.
 - The tilted and dim copies test photo quality. They are not extra evidence, so the main table leaves them out.
 - The 10,000 page figures are worked out from a measured run on changed copies of the same photos.
 
