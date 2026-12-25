@@ -1,0 +1,72 @@
+{
+  "note": "Estimates. Only the values under 'measured' come straight from runs.",
+  "measured": {
+    "model": "gemma-4-31b",
+    "gpu": "A100-80GB",
+    "pages_per_s": 0.426,
+    "load_s": 216.6,
+    "usd_per_s": 0.00085268,
+    "start_s": 57.1,
+    "start_usd": 0.0271,
+    "both_ways_work": 1.749,
+    "questions": 12,
+    "disagreed": 1
+  },
+  "key_only": [
+    {
+      "pages": 10000,
+      "gpus": 1,
+      "minutes": 395.8,
+      "usd": 20.23
+    },
+    {
+      "pages": 10000,
+      "gpus": 5,
+      "minutes": 82.8,
+      "usd": 21.07
+    },
+    {
+      "pages": 10000,
+      "gpus": 10,
+      "minutes": 43.7,
+      "usd": 22.13
+    }
+  ],
+  "both_ways": [
+    {
+      "pages": 10000,
+      "gpus": 1,
+      "minutes": 688.8,
+      "usd": 35.22
+    },
+    {
+      "pages": 10000,
+      "gpus": 5,
+      "minutes": 141.4,
+      "usd": 36.07
+    },
+    {
+      "pages": 10000,
+      "gpus": 10,
+      "minutes": 73.0,
+      "usd": 37.13
+    }
+  ],
+  "teacher_questions": {
+    "of": 60000,
+    "expected": 5000,
+    "low": 892,
+    "high": 21233
+  },
+  "pilot": {
+    "pages": 100,
+    "gpus": 1,
+    "minutes": 11.4,
+    "usd": 0.56
+  },
+  "one_lost_shard": {
+    "pages": 250,
+    "minutes": 21.7,
+    "usd": 1.09
+  }
+}

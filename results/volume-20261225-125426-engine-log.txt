@@ -1,0 +1,14 @@
+Lines copied from the engine's log of the 500 page speed test, 4 GPUs with 125 pages each.
+
+GPU KV cache size: 19,318 tokens, Maximum concurrency for 8,192 tokens per request: 2.36x
+GPU KV cache size: 19,180 tokens, Maximum concurrency for 8,192 tokens per request: 2.34x
+GPU KV cache size: 19,318 tokens, Maximum concurrency for 8,192 tokens per request: 2.36x
+GPU KV cache size: 19,318 tokens, Maximum concurrency for 8,192 tokens per request: 2.36x
+Processed prompts: 100%| | 125/125 [04:17<00:00,  1.34s/it, est. speed input: 869.54 toks/s, output: 146.84 toks/s]
+Processed prompts: 100%| | 125/125 [04:17<00:00,  2.06s/it, est. speed input: 869.54 toks/s, output: 146.84 toks/s]
+Processed prompts: 100%| | 125/125 [04:36<00:00,  1.50s/it, est. speed input: 808.32 toks/s, output: 136.35 toks/s]
+Processed prompts: 100%| | 125/125 [04:36<00:00,  1.55s/it, est. speed input: 809.61 toks/s, output: 136.68 toks/s]
+Processed prompts: 100%| | 125/125 [04:36<00:00,  2.21s/it, est. speed input: 809.61 toks/s, output: 136.68 toks/s]
+Processed prompts: 100%| | 125/125 [04:36<00:00,  2.22s/it, est. speed input: 808.32 toks/s, output: 136.35 toks/s]
+Processed prompts: 100%| | 125/125 [04:37<00:00,  1.50s/it, est. speed input: 806.23 toks/s, output: 135.96 toks/s]
+Processed prompts: 100%| | 125/125 [04:37<00:00,  2.22s/it, est. speed input: 806.23 toks/s, output: 135.96 toks/s]
