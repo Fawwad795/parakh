@@ -10,9 +10,8 @@
 .backdrop,.backdrop>*{position:absolute;inset:0}.backdrop{overflow:hidden}.backdrop canvas{width:100%;height:100%;visibility:hidden}
 .dots{width:100%;height:100%}.dots path{fill:none;stroke:#17181c;stroke-opacity:.2;stroke-width:2.5;stroke-linecap:round}
 .live .dots{visibility:hidden}.live canvas{visibility:visible!important}
-.glow{opacity:.85}.glow i{position:absolute;inset:-15%;background:radial-gradient(45% 50% at 15% 78%,rgb(132 204 22/.3),transparent 72%),radial-gradient(40% 45% at 85% 18%,rgb(234 179 8/.24),transparent 72%),radial-gradient(50% 55% at 58% 55%,rgb(45 115 86/.22),transparent 72%)}
-#stage .on .glow{animation:breathe 16s ease-in-out infinite;will-change:opacity}#stage .on .glow i{animation:drift 30s ease-in-out infinite alternate;will-change:transform}
-@keyframes breathe{0%,100%{opacity:0}35%,62%{opacity:1}}
+.glow i{position:absolute;inset:-15%;background:radial-gradient(45% 50% at 15% 78%,rgb(132 204 22/.3),transparent 72%),radial-gradient(40% 45% at 85% 18%,rgb(234 179 8/.24),transparent 72%),radial-gradient(50% 55% at 58% 55%,rgb(45 115 86/.22),transparent 72%)}
+#stage .on .glow i{animation:drift 30s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{50%{transform:translate(4%,-3%) scale(1.08)}to{transform:translate(-3%,2%) scale(1.03)}}
 .film{position:absolute;left:0;right:0;top:0;bottom:0}
 .sheet{position:absolute;left:744px;top:-26px;width:312px;height:453px;background:#d9d6cf;box-shadow:0 1px 1px #17181c1f,0 3px 5px #17181c1c,0 9px 14px -2px #17181c24,0 18px 26px -10px #17181c40,0 0 44px #17181c1c;overflow:hidden;will-change:transform,opacity;transform-origin:50% 60%}
