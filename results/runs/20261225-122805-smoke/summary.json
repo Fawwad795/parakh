@@ -1,0 +1,132 @@
+[
+  {
+    "model": "muse-glimmer-1.5-30b",
+    "error": null,
+    "problem": null,
+    "gpu": "A100-80GB",
+    "seconds_per_page": 7.275,
+    "usd_per_1000_pages": 6.203247,
+    "to_teacher": 0.08333333333333337,
+    "accuracy_when_agreed": 0.9090909090909091,
+    "direct": {
+      "items": 12,
+      "mark_error": 0.5,
+      "total_mark_error": 0.5,
+      "correct_marks": 11,
+      "mark_accuracy": 0.9166666666666666,
+      "marks_too_high": 0,
+      "marks_too_low": 1,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.017699115044247787,
+      "valid": 1.0
+    },
+    "direct_math": {
+      "items": 6,
+      "mark_error": 1.0,
+      "total_mark_error": 1.0,
+      "correct_marks": 5,
+      "mark_accuracy": 0.8333333333333334,
+      "marks_too_high": 0,
+      "marks_too_low": 1,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.0,
+      "valid": 1.0
+    },
+    "direct_urdu": {
+      "items": 6,
+      "mark_error": 0.0,
+      "total_mark_error": 0.0,
+      "correct_marks": 6,
+      "mark_accuracy": 1.0,
+      "marks_too_high": 0,
+      "marks_too_low": 0,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.019704433497536946,
+      "valid": 1.0
+    },
+    "direct_tilted": {
+      "items": 0,
+      "mark_error": null,
+      "total_mark_error": null,
+      "correct_marks": 0,
+      "mark_accuracy": null,
+      "marks_too_high": 0,
+      "marks_too_low": 0,
+      "wrong_answers_passed": null,
+      "cer": null,
+      "valid": null
+    },
+    "direct_dim_blur": {
+      "items": 0,
+      "mark_error": null,
+      "total_mark_error": null,
+      "correct_marks": 0,
+      "mark_accuracy": null,
+      "marks_too_high": 0,
+      "marks_too_low": 0,
+      "wrong_answers_passed": null,
+      "cer": null,
+      "valid": null
+    },
+    "read": {
+      "items": 12,
+      "mark_error": 1.0,
+      "total_mark_error": 1.0,
+      "correct_marks": 10,
+      "mark_accuracy": 0.8333333333333334,
+      "marks_too_high": 0,
+      "marks_too_low": 2,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.02654867256637168,
+      "valid": 1.0
+    },
+    "read_math": {
+      "items": 6,
+      "mark_error": 1.0,
+      "total_mark_error": 1.0,
+      "correct_marks": 5,
+      "mark_accuracy": 0.8333333333333334,
+      "marks_too_high": 0,
+      "marks_too_low": 1,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.0,
+      "valid": 1.0
+    },
+    "read_urdu": {
+      "items": 6,
+      "mark_error": 1.0,
+      "total_mark_error": 1.0,
+      "correct_marks": 5,
+      "mark_accuracy": 0.8333333333333334,
+      "marks_too_high": 0,
+      "marks_too_low": 1,
+      "wrong_answers_passed": 0.0,
+      "cer": 0.029556650246305417,
+      "valid": 1.0
+    },
+    "read_tilted": {
+      "items": 0,
+      "mark_error": null,
+      "total_mark_error": null,
+      "correct_marks": 0,
+      "mark_accuracy": null,
+      "marks_too_high": 0,
+      "marks_too_low": 0,
+      "wrong_answers_passed": null,
+      "cer": null,
+      "valid": null
+    },
+    "read_dim_blur": {
+      "items": 0,
+      "mark_error": null,
+      "total_mark_error": null,
+      "correct_marks": 0,
+      "mark_accuracy": null,
+      "marks_too_high": 0,
+      "marks_too_low": 0,
+      "wrong_answers_passed": null,
+      "cer": null,
+      "valid": null
+    }
+  }
+]

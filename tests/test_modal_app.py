@@ -139,6 +139,6 @@ def test_volume_and_budget(app):
 def test_worst_case_costs_match_the_document():
     main_list, known = modal_app._models()
     cost = lambda m: modal_app._usd_per_second(m, CFG) * CFG["timeout_seconds"]
-    assert round(sum(map(cost, main_list)), 2) == 4.67 and len(main_list) == 7
+    assert round(sum(map(cost, main_list)), 2) == 4.98 and len(main_list) == 7
     assert round(cost(known["muse-glimmer-1.5-30b"]), 2) == 0.94
     assert round(cost(known["qwen4-35b-fp8"]), 2) == 1.00

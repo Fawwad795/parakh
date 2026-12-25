@@ -1,0 +1,49 @@
+﻿model,page,quiz,variant,mode,q,max,truth_answer,truth_mark,answer,mark,ok,error,edits,chars,valid
+muse-glimmer-1.5-30b,math_1,math,original,direct,1,1,19/12,1,19/12,1,1,0,0,5,1
+muse-glimmer-1.5-30b,math_1,math,original,direct,2,1,8,1,8,1,1,0,0,1,1
+muse-glimmer-1.5-30b,math_1,math,original,direct,3,1,(x + 7)(x - 2),0,(x+7)(x-2),0,1,0,0,6,1
+muse-glimmer-1.5-30b,math_1,math,original,direct,4,1,Rs. 2040,1,Rs. 2040,1,1,0,0,7,1
+muse-glimmer-1.5-30b,math_1,math,original,direct,5,1,21 cm,0,21 cm,0,1,0,0,4,1
+muse-glimmer-1.5-30b,math_1,math,original,direct,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,"a) Area of a rectangle = length x width.
+40 = w(w+3).
+w^2 + 3w - 40 = 0.
+b) w^2 + 3w - 40 = 0.
+w^2 + 8w - 5w - 40 = 0.
+w(w + 8) - 5(w + 5) = 0.
+(w - 5)(w + 8) = 0.
+w = +5 or w = -8 (not possible).
+w = 5 m.
+c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m.",3,0,1,0,0,1
+muse-glimmer-1.5-30b,math_1,math,original,read,1,1,19/12,1,19/12,1,1,0,0,5,1
+muse-glimmer-1.5-30b,math_1,math,original,read,2,1,8,1,8.,1,1,0,0,1,1
+muse-glimmer-1.5-30b,math_1,math,original,read,3,1,(x + 7)(x - 2),0,(x+7)(x-2).,0,1,0,0,6,1
+muse-glimmer-1.5-30b,math_1,math,original,read,4,1,Rs. 2040,1,Rs. 2040.,1,1,0,0,7,1
+muse-glimmer-1.5-30b,math_1,math,original,read,5,1,21 cm,0,21 cm.,0,1,0,0,4,1
+muse-glimmer-1.5-30b,math_1,math,original,read,6,5,(a) Area of a rectangle = length x width. 40 = w(w + 3). w^2 + 3w - 40 = 0. (b) w^2 + 3w - 40 = 0. w^2 + 8w - 5w - 40 = 0. w(w + 8) - 5(w + 5) = 0. (w - 5)(w + 8) = 0. w = +5 or w = -8 (not possible). w = 5 m. (c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = 13 m,4,"a) Area of a rectangle = length x width.
+40 = w(w+3).
+|w^2 + 3w - 40 = 0.|
+
+b) w^2 + 3w - 40 = 0.
+w^2 + 8w - 5w - 40 = 0.
+w(w + 8) - 5(w + 5) = 0.
+(w - 5)(w + 8) = 0.
+w = +5 or w = -8 (not possible).
+|w = 5 m.|
+
+c) Perimeter = 2(5) + 2(5 + 3) = 10 + 16 = |13 m.|",3,0,1,0,0,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,1,1,قائد اعظم محمد علی جناح,1,قائد اعظم محمد علی جناح,1,1,0,0,19,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,2,1,۱۹۴۷,0,۱۹۴۷,0,1,0,0,4,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,direct,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔
+۱- مہاجرین کی آبادکاری : لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔
+۲- اثاثوں کی تقسیم - جن میں سے",3,1,0,4,160,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,1,1,قائد اعظم محمد علی جناح,1,قائد اعظم محمد علی جناح,1,1,0,0,19,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,2,1,۱۹۴۷,0,1947,0,1,0,0,4,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,3,1,دریائے سندھ,1,دریائے سندھ,1,1,0,0,10,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,4,1,بھارت,1,بھارت,1,1,0,0,5,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,5,1,پنجاب,0,پنجاب,0,1,0,0,5,1
+muse-glimmer-1.5-30b,urdu_1,urdu,original,read,6,5,قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔ ۱۔ مہاجرین کی آبادکاری: لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لیئے گھر، خوراک و کھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔ ۲۔ اثاثوں کی تقسیم۔ جن میں سے,3,"قیام پاکستان کے وقت ملک کے کئی مسائل درپیش تھے۔
+1- مہاجروں کی آبادکاری : لاکھوں مہاجرین بھارت سے پاکستان آئے۔ ان کے لئے گھر، خوراک وکھانا اور علاج (طبی) کا انتظام کرنا بہت مشکل تھا۔
+2- اثاثوں کی تقسیم - جن میں سے",2,0,1,6,160,1
