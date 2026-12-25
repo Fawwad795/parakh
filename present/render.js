@@ -50,7 +50,7 @@ window.fillDeck = function (slides) {
     return '<div class="at" style="left:' + x + 'px;top:0;width:532px;height:486px"><img class="at page" src="img/' + p + '_1.jpg" alt="The answered ' + NAME[p] + ' quiz" style="left:0;top:4px;width:296px">' +
       '<svg class="at" style="left:0;top:4px;overflow:visible" width="296" height="430" viewBox="0 0 296 430">' + rings + "</svg>" +
       '<p class="at" style="left:0;top:442px;width:532px;font-size:24px"><b style="font-weight:600">' + h.title + "</b>, my mark: <span class=\"chip mark\">" + sum(h.marks) + " out of " + sum(D.max) + "</span></p>" +
-      '<div class="at" style="left:316px;top:4px;width:212px">' + notes + "</div></div>";
+      '<div class="at" style="left:316px;top:4px;width:212px"><span class="chip bad" data-step="2">Wrong Answers</span>' + notes + "</div></div>";
   }).join("") + '<svg class="at" style="left:541px;top:4px" width="2" height="474" aria-hidden="true"><path d="M1 0V474" stroke="#8b8d94" stroke-width="1.5" stroke-dasharray="7 6"/></svg>';   /* the dashed line between the two quizzes */
 
   /* the blind grader, worked out from my own marks */

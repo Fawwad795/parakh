@@ -28,6 +28,7 @@ b{font-weight:600}
 .chip.key{background:#1a7f37;color:#fff;font-size:21px;font-weight:600;line-height:1.55}.chip.key.ur{font-size:19px;line-height:1.5;padding-bottom:9px;vertical-align:middle}
 .chip.note{padding:3px 14px;border:1px solid #c9c9ce;background:#f3f3f5;font-size:18px}
 .said{left:788px;top:2px;width:300px;padding:10px 16px 11px;border-radius:8px;background:#17181c;color:#fff;font-size:18.5px;line-height:1.3}
+.chip.bad{margin:0 0 12px;background:var(--wrong);color:#fff;font-size:20px;font-weight:600;line-height:1.55}
 .chip.mark{border:1.5px dashed #17181c;font-weight:600}
 .num{width:100%;table-layout:fixed;font-size:23px;line-height:1.25}.num td,.num th{text-align:center!important;padding:4px 8px!important}.num th:first-child{width:330px}.num td:first-child{text-align:left!important}.num b{font-weight:600}
 .size{display:inline-block;height:14px;margin-right:10px;background:var(--model);border:1px solid var(--edge);border-radius:2px;vertical-align:-1px}
