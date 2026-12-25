@@ -1,0 +1,14 @@
+{
+  "model": "gemma-4-31b",
+  "gpu": "A100-80GB",
+  "mode": "direct",
+  "pages": 500,
+  "containers": 4,
+  "wall_s": 567.3,
+  "load_s_mean": 216.6,
+  "pages_per_s_per_gpu": 0.426,
+  "container_s": 2040.8,
+  "usd_measured": 1.7401,
+  "cut_off_outputs": 0,
+  "note": "Pages are changed copies of our own photos. Cost leaves out container start-up."
+}
