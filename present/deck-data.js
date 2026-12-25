@@ -296,6 +296,6 @@ window.DECK = {
   "gpus": 10,
   "time": "about 73 min",
   "cost": "about $37",
-  "teacher": "1 of 12 so far"
+  "teacher": "1 of 12 in our test"
  }
 };

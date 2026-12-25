@@ -131,7 +131,7 @@ window.fillDeck = function (slides) {
 
   /* scale */
   var S = D.scale || {}, cell = function (label, v) { return "<div><span>" + label + "</span>" + (none(v) ? pending("pending") : "<b>" + esc(v) + "</b>") + "</div>"; };
-  F.scale = '<div class="cells">' + cell("GPUs", S.gpus) + cell("Time", S.time) + cell("Cost", S.cost) + cell("Answers a teacher sees", S.teacher) + "</div>";
+  F.scale = '<div class="cells">' + cell("GPUs", S.gpus) + cell("Time", S.time) + cell("Cost", S.cost) + cell("Answers sent to a teacher", S.teacher) + "</div>";
 
   if (window.setUpBackdrop) window.setUpBackdrop(slides[0]);
   if (window.setUpCover) window.setUpCover(slides[0]);

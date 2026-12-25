@@ -54,7 +54,7 @@ body.present.over #end{display:grid}
 .body{position:absolute;left:96px;right:96px;top:146px;bottom:88px}
 .foot{position:absolute;left:96px;right:96px;bottom:26px;padding-top:10px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;font-size:20px;line-height:26px;color:#7a7c84;font-style:italic}
 .foot a{color:#1a7f37;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#1a7f3780}.foot a:hover{color:#116329;text-decoration-color:currentColor}
-.foot img{position:relative;top:-2.5px;width:22px;height:22px;margin:-4px 1px -4px 2px;border-radius:5px;vertical-align:-4px}
+.foot img{position:relative;top:-4.5px;width:26px;height:26px;margin:-6px 2px -6px 3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #c9c9ce;vertical-align:-6px}
 .at{position:absolute;margin:0}
 .fig{display:block}.fig svg,svg.fig{display:block;width:100%;height:auto;overflow:visible}
 .cap{font-size:23px;line-height:1.35;margin:0}.cap b{font-weight:600}

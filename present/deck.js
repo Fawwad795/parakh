@@ -23,9 +23,9 @@
     f.className = "foot";
     [s.dataset.foot !== undefined ? s.dataset.foot : body.dataset.foot || "", (k + 1) + " / " + N].forEach(function (x) {
       var p = document.createElement("span"); f.appendChild(p);
-      String(x).split(/\{([\w-]+)\}/).forEach(function (part, j) {   /* {name} in the footer words shows img/logo-name.png */
+      String(x).split(/\{([\w-]+)\}/).forEach(function (part, j) {   /* {name} in the footer words shows img/logo-name.svg */
         if (j % 2 === 0) { p.appendChild(document.createTextNode(part)); return; }
-        var pic = document.createElement("img"); pic.src = "img/logo-" + part + ".png"; pic.alt = ""; p.appendChild(pic);
+        var pic = document.createElement("img"); pic.src = "img/logo-" + part + ".svg"; pic.alt = ""; p.appendChild(pic);
       });
     });
     if (s.dataset.link) {   /* a link after the footer words, opened in a new tab */
