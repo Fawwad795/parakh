@@ -32,9 +32,9 @@ body { margin: 0; font: 12pt/1.3 Nastaliq, Calibri; color: #000; }
 .page { width: 210mm; height: 296.5mm; padding: 9mm 12mm 6mm; display: flex; flex-direction: column; }
 header { display: grid; grid-template-columns: 25mm 1fr 25mm; align-items: center; text-align: center; direction: ltr; }
 header img { width: 25mm; }
-.uni { font-size: 11.5pt; }
-.school { font-size: 14pt; font-weight: bold; }
-.title { font-size: 15pt; font-weight: bold; margin-top: .5mm; }
+.uni, .school, .title { font-size: 14pt; }
+.school { font-weight: bold; }
+.title { font-weight: bold; margin-top: .5mm; }
 .boxes { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1.2fr 1.3fr; border: 1px solid #000; margin: 2mm 0 2.5mm; }
 .boxes div { height: 13mm; padding: .5mm 1.5mm; font-size: 9.5pt; border-inline-end: 1px solid #000; }
 .boxes div:last-child { border: 0; position: relative; }
@@ -56,7 +56,7 @@ header img { width: 25mm; }
 .math .short .q { height: 43mm; }
 .math .short .wide { height: 37mm; }
 .urdu .short { grid-template-columns: 1fr; gap: 1.5mm; }
-.urdu .title { line-height: 1.7; font-size: 14pt; margin-top: 2.5mm; }
+.urdu .title { line-height: 1.7; margin-top: 2.5mm; }
 .urdu .boxes div { line-height: 1.9; height: 16mm; padding-top: 1.8mm; }
 .urdu .text { line-height: 2; }
 .urdu .short .q { height: 24.5mm; padding-top: 2.2mm; }
